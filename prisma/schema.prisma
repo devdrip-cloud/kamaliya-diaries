@@ -1,0 +1,97 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Admin {
+  id           String   @id @default("main")
+  passwordHash String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model DiaryEntry {
+  id             String   @id @default(cuid())
+  title          String
+  content        String
+  mood           String   @default("Happy")
+  moodEmoji      String   @default("\uD83C\uDF38")
+  entryDate      DateTime @default(now())
+  imageUrl       String?
+  stickers       String   @default("[]")
+  status         String   @default("published")
+  visibility     String   @default("public")
+  unlistedToken  String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
+
+model Memory {
+  id          String   @id @default(cuid())
+  title       String
+  caption     String   @default("")
+  imageUrl    String
+  memoryDate  DateTime @default(now())
+  sticker     String   @default("\uD83C\uDF3B")
+  featured    Boolean  @default(false)
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+}
+
+model Moment {
+  id        String   @id @default(cuid())
+  title     String
+  note      String
+  icon      String   @default("\u2728")
+  momentDate DateTime @default(now())
+  createdAt DateTime @default(now())
+}
+
+model GalleryImage {
+  id        String   @id @default(cuid())
+  url       String
+  caption   String   @default("")
+  category  String   @default("Moments")
+  imageDate DateTime @default(now())
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+}
+
+model Letter {
+  id        String   @id @default(cuid())
+  title     String
+  body      String
+  kind      String   @default("Future")
+  isPrivate Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
+
+model Song {
+  id          String   @id @default(cuid())
+  title       String
+  artist      String
+  coverUrl    String?
+  spotifyUrl  String?
+  youtubeUrl  String?
+  description String   @default("")
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+}
+
+model SiteSetting {
+  id              String   @id @default("main")
+  welcomeTitle    String   @default("Welcome to Kamaliya's Little World")
+  brandPhrase     String   @default("Loving the way I am \uD83D\uDC97")
+  aboutText       String   @default("Hi, I'm Kamali \uD83E\uDDB8\n\nWelcome to my little corner of the internet.\n\nA place where I collect memories, write my thoughts, celebrate little moments and keep pieces of myself.")
+  profileImage    String?
+  theme           String   @default("blush")
+  musicEnabled    Boolean  @default(true)
+  animationsEnabled Boolean @default(true)
+  sectionsConfig  String   @default("{}")
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
