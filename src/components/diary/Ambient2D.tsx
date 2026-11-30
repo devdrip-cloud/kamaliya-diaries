@@ -84,10 +84,10 @@ export function CssDiary({ open, onOpen }: { open: boolean; onOpen?: () => void 
     >
       <div className="float-soft relative h-full w-full" style={{ transformStyle: "preserve-3d" }}>
         {/* page block */}
-        <div className="absolute inset-2 rounded-r-lg rounded-l-md bg-[#fffdf8] shadow-[0_20px_50px_rgba(200,154,154,0.35)]" />
+        <div className="absolute inset-2 rounded-r-lg rounded-l-md bg-paper shadow-[0_20px_50px_rgba(200,154,154,0.35)]" />
         {/* cover */}
         <div
-          className="absolute inset-0 rounded-r-xl rounded-l-lg bg-gradient-to-br from-[#f3bfd2] to-[#e8a5bd] shadow-[0_20px_50px_rgba(200,154,154,0.45)]"
+          className="absolute inset-0 rounded-r-xl rounded-l-lg bg-gradient-to-br from-soft to-[#e8a5bd] shadow-[0_20px_50px_rgba(200,154,154,0.45)]"
           style={{
             transformStyle: "preserve-3d",
             transformOrigin: "left center",
@@ -98,13 +98,13 @@ export function CssDiary({ open, onOpen }: { open: boolean; onOpen?: () => void 
           <div className="absolute inset-3 rounded-lg border-2 border-white/50" />
           <div className="flex h-full flex-col items-center justify-center gap-2 text-center">
             <span className="text-3xl">🦋</span>
-            <p className="font-serif-display text-lg text-[#493344]">Kamaliya</p>
-            <p className="font-serif-display text-lg text-[#493344]">Diaries</p>
-            <span className="text-xs text-[#8a6f7d]">✿</span>
+            <p className="font-serif-display text-lg text-ink">Kamaliya</p>
+            <p className="font-serif-display text-lg text-ink">Diaries</p>
+            <span className="text-xs text-mut">✿</span>
           </div>
         </div>
         {/* ribbon */}
-        <div className="absolute left-1/2 top-0 h-[110%] w-2 -translate-x-1/2 rounded bg-[#c89a9a]" />
+        <div className="absolute left-1/2 top-0 h-[110%] w-2 -translate-x-1/2 rounded bg-rosegold" />
       </div>
     </div>
   );

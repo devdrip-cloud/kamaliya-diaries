@@ -4,11 +4,16 @@ import { useEffect, useRef, useState, type ChangeEvent, type ReactNode } from "r
 import {
   ChevronDown,
   ChevronUp,
+  Clock,
+  Download,
+  FileJson,
+  Flower2,
   Loader2,
   Lock,
   LogOut,
   Pencil,
   Plus,
+  Printer,
   Sparkles,
   Star,
   Trash2,
@@ -47,6 +52,7 @@ import { useToast } from "@/hooks/use-toast";
 import {
   useEntries,
   useGallery,
+  useGuestbookAdmin,
   useIsAuthed,
   useLetters,
   useMemories,
@@ -56,15 +62,19 @@ import {
   useSongs,
   useStats,
 } from "@/lib/data-hooks";
+import { downloadJsonBackup, printDiaryBook } from "@/lib/export";
+import { THEMES, type ThemeId, isThemeId, applyTheme } from "@/lib/themes";
 import { adminApi, uploadImage } from "@/lib/admin-api";
 import {
   LETTER_KINDS,
   MOODS,
   type DiaryEntry,
   type GalleryImage,
+  type GuestbookMessage,
   type Letter,
   type Memory,
   type Moment,
+  type SectionTabId,
   type Song,
 } from "@/lib/client-types";
 
@@ -76,12 +86,13 @@ const TABS = [
   { id: "gallery", label: "Gallery" },
   { id: "letters", label: "Letters" },
   { id: "playlist", label: "Playlist" },
+  { id: "guestbook", label: "Guestbook" },
   { id: "appearance", label: "Appearance" },
 ];
 
 const STICKER_CHOICES = ["🌸", "💗", "🦋", "🌧️", "✨", "🌷", "☁️", "🌙", "🍰"];
 
-const SECTION_KEYS = ["diary", "memories", "moments", "gallery", "letters", "playlist", "about"];
+const SECTION_KEYS = ["diary", "memories", "moments", "gallery", "letters", "playlist", "guestbook", "about"];
 
 const SECTION_HINTS: Record<string, string> = {
   diary: "Show the diary section",
@@ -90,6 +101,7 @@ const SECTION_HINTS: Record<string, string> = {
   gallery: "Show the photo gallery",
   letters: "Show public letters",
   playlist: "Show the soundtrack",
+  guestbook: "Show the warm petals wall",
   about: "Show the about me page",
 };
 
@@ -147,7 +159,7 @@ function parseSections(cfg: string | null | undefined): Record<string, boolean> 
 
 function Empty({ children }: { children: ReactNode }) {
   return (
-    <div className="rounded-3xl border border-dashed border-[#f0d9e3] bg-white/50 py-10 text-center font-cormorant text-lg text-[#493344]/50">
+    <div className="rounded-3xl border border-dashed border-line bg-sheet/50 py-10 text-center font-cormorant text-lg text-ink/50">
       {children}
     </div>
   );
@@ -157,7 +169,7 @@ function ListSkeleton({ rows = 3 }: { rows?: number }) {
   return (
     <div className="space-y-3">
       {Array.from({ length: rows }).map((_, i) => (
-        <Skeleton key={i} className="h-16 w-full rounded-2xl bg-[#f8dce8]/60" />
+        <Skeleton key={i} className="h-16 w-full rounded-2xl bg-blush/60" />
       ))}
     </div>
   );
@@ -179,15 +191,15 @@ function FormPanel({
   saveLabel?: string;
 }) {
   return (
-    <div className="space-y-4 rounded-3xl border border-[#f0d9e3] bg-white/80 p-5 shadow-sm">
-      <h3 className="font-serif-display text-lg text-[#493344]">{title}</h3>
+    <div className="space-y-4 rounded-3xl border border-line bg-sheet/80 p-5 shadow-sm">
+      <h3 className="font-serif-display text-lg text-ink">{title}</h3>
       {children}
       <div className="flex justify-end gap-2">
         <Button
           type="button"
           variant="ghost"
           onClick={onCancel}
-          className="rounded-full text-[#493344]/70 hover:bg-[#f8dce8]"
+          className="rounded-full text-ink/70 hover:bg-blush"
         >
           Cancel
         </Button>
@@ -195,7 +207,7 @@ function FormPanel({
           type="button"
           onClick={onSave}
           disabled={saving}
-          className="rounded-full bg-[#d98ca6] text-white hover:bg-[#d98ca6]/85"
+          className="rounded-full bg-brand text-on-brand hover:bg-brand/85"
         >
           {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
           {saveLabel ?? "Save"}
@@ -246,7 +258,7 @@ function UploadButton({
         size="sm"
         disabled={busy}
         onClick={() => ref.current?.click()}
-        className="rounded-full border-[#f0d9e3] text-[#493344] hover:bg-[#f8dce8]/60"
+        className="rounded-full border-line text-ink hover:bg-blush/60"
       >
         {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}
         {label}
@@ -290,22 +302,22 @@ function DeleteButton({
           variant="ghost"
           disabled={busy}
           aria-label={`Delete ${label.toLowerCase()}`}
-          className="text-[#c05a6a] hover:bg-[#f8dce8]"
+          className="text-[#c05a6a] hover:bg-blush"
         >
           <Trash2 className="h-4 w-4" />
         </Button>
       </AlertDialogTrigger>
-      <AlertDialogContent className="rounded-3xl border-[#f0d9e3] bg-[#fff8f0]">
+      <AlertDialogContent className="rounded-3xl border-line bg-cream">
         <AlertDialogHeader>
-          <AlertDialogTitle className="font-serif-display text-[#493344]">
+          <AlertDialogTitle className="font-serif-display text-ink">
             Delete this {label.toLowerCase()}?
           </AlertDialogTitle>
-          <AlertDialogDescription className="font-cormorant text-base text-[#493344]/70">
+          <AlertDialogDescription className="font-cormorant text-base text-ink/70">
             Once it is gone, it cannot be brought back.
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel className="rounded-full border-[#f0d9e3] text-[#493344]">
+          <AlertDialogCancel className="rounded-full border-line text-ink">
             Keep it
           </AlertDialogCancel>
           <AlertDialogAction
@@ -324,15 +336,15 @@ function StatusBadges({ status, visibility }: { status: string; visibility: stri
   return (
     <>
       {status === "draft" ? (
-        <Badge className="rounded-full bg-[#e7ddf8] text-[#493344]">Draft</Badge>
+        <Badge className="rounded-full bg-lav text-ink">Draft</Badge>
       ) : null}
       {visibility === "private" ? (
-        <Badge className="rounded-full bg-[#f8dce8] text-[#493344]">Private</Badge>
+        <Badge className="rounded-full bg-blush text-ink">Private</Badge>
       ) : null}
       {visibility === "unlisted" ? (
         <Badge
           variant="outline"
-          className="rounded-full border-[#f0d9e3] text-[#493344]/70"
+          className="rounded-full border-line text-ink/70"
         >
           Unlisted
         </Badge>
@@ -345,26 +357,37 @@ export default function AdminDashboard({
   open,
   onClose,
   onAuthChange,
+  initialTab,
+  openCreate,
 }: {
   open: boolean;
   onClose: () => void;
   onAuthChange: () => void;
+  /** Tab to activate when opening (used by the quick-action FAB). */
+  initialTab?: SectionTabId;
+  /** Open the creation form right away (used by the quick-action FAB). */
+  openCreate?: boolean;
 }) {
   const { authed, refetch, isLoading } = useIsAuthed();
 
   return (
     <Dialog open={open} onOpenChange={(v) => (!v ? onClose() : undefined)}>
-      <DialogContent className="flex max-w-6xl w-[95vw] flex-col overflow-hidden rounded-3xl border-[#f0d9e3] bg-[#fff8f0] p-0 h-[90vh]">
+      <DialogContent className="flex max-w-6xl w-[95vw] flex-col overflow-hidden rounded-3xl border-line bg-cream p-0 h-[90vh]">
         <DialogTitle className="sr-only">Admin dashboard</DialogTitle>
         <DialogDescription className="sr-only">
           Manage every part of Kamaliya&apos;s world.
         </DialogDescription>
         {isLoading ? (
           <div className="flex flex-1 items-center justify-center">
-            <Loader2 className="h-8 w-8 animate-spin text-[#d98ca6]" />
+            <Loader2 className="h-8 w-8 animate-spin text-brand" />
           </div>
         ) : authed ? (
-          <DashboardShell refetchAuth={refetch} onAuthChange={onAuthChange} />
+          <DashboardShell
+            refetchAuth={refetch}
+            onAuthChange={onAuthChange}
+            initialTab={initialTab}
+            openCreate={openCreate}
+          />
         ) : (
           <LoginGate refetchAuth={refetch} onAuthChange={onAuthChange} />
         )}
@@ -410,12 +433,12 @@ function LoginGate({
 
   return (
     <div className="flex flex-1 items-center justify-center p-6">
-      <div className="w-full max-w-sm space-y-5 rounded-3xl border border-[#f0d9e3] bg-white/80 p-8 text-center shadow-sm">
-        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#f8dce8]">
-          <Lock className="h-6 w-6 text-[#d98ca6]" />
+      <div className="w-full max-w-sm space-y-5 rounded-3xl border border-line bg-sheet/80 p-8 text-center shadow-sm">
+        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-blush">
+          <Lock className="h-6 w-6 text-brand" />
         </div>
-        <h2 className="font-serif-display text-2xl text-[#493344]">Owner&apos;s Desk</h2>
-        <p className="font-cormorant text-base text-[#493344]/60">
+        <h2 className="font-serif-display text-2xl text-ink">Owner&apos;s Desk</h2>
+        <p className="font-cormorant text-base text-ink/60">
           Enter your secret password to manage Kamaliya&apos;s world.
         </p>
         <Input
@@ -427,13 +450,13 @@ function LoginGate({
           }}
           placeholder="Secret password"
           aria-label="Password"
-          className="rounded-full border-[#f0d9e3] bg-white text-center text-[#493344]"
+          className="rounded-full border-line bg-sheet text-center text-ink"
         />
         {error ? <p className="text-sm text-[#c05a6a]">{error}</p> : null}
         <Button
           onClick={submit}
           disabled={busy || !password}
-          className="w-full rounded-full bg-[#d98ca6] text-white hover:bg-[#d98ca6]/85"
+          className="w-full rounded-full bg-brand text-on-brand hover:bg-brand/85"
         >
           {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
           Unlock
@@ -446,11 +469,16 @@ function LoginGate({
 function DashboardShell({
   refetchAuth,
   onAuthChange,
+  initialTab,
+  openCreate,
 }: {
   refetchAuth: () => Promise<unknown>;
   onAuthChange: () => void;
+  initialTab?: SectionTabId;
+  openCreate?: boolean;
 }) {
   const [busy, setBusy] = useState(false);
+  const [tab, setTab] = useState<SectionTabId>(initialTab ?? "overview");
 
   async function logout() {
     setBusy(true);
@@ -465,12 +493,12 @@ function DashboardShell({
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <header className="flex items-center justify-between gap-3 border-b border-[#f0d9e3] px-5 py-4 sm:px-7">
+      <header className="flex items-center justify-between gap-3 border-b border-line px-5 py-4 sm:px-7">
         <div>
-          <h2 className="font-serif-display text-xl text-[#493344] sm:text-2xl">
+          <h2 className="font-serif-display text-xl text-ink sm:text-2xl">
             Kamaliya&apos;s Admin Desk
           </h2>
-          <p className="font-cormorant text-sm text-[#493344]/60">
+          <p className="font-cormorant text-sm text-ink/60">
             tend to every corner of the world
           </p>
         </div>
@@ -478,20 +506,20 @@ function DashboardShell({
           variant="outline"
           onClick={logout}
           disabled={busy}
-          className="rounded-full border-[#f0d9e3] text-[#493344] hover:bg-[#f8dce8]"
+          className="rounded-full border-line text-ink hover:bg-blush"
         >
           <LogOut className="h-4 w-4" />
           <span className="hidden sm:inline">Log out</span>
         </Button>
       </header>
-      <Tabs defaultValue="overview" className="flex min-h-0 flex-1 flex-col">
-        <div className="border-b border-[#f0d9e3] px-3 pt-2 sm:px-5">
-          <TabsList className="flex h-auto w-full min-w-max justify-start gap-1 overflow-x-auto rounded-full bg-[#f8dce8]/50 p-1">
+      <Tabs value={tab} onValueChange={(v) => setTab(v as SectionTabId)} className="flex min-h-0 flex-1 flex-col">
+        <div className="border-b border-line px-3 pt-2 sm:px-5">
+          <TabsList className="flex h-auto w-full min-w-max justify-start gap-1 overflow-x-auto rounded-full bg-blush/50 p-1">
             {TABS.map((t) => (
               <TabsTrigger
                 key={t.id}
                 value={t.id}
-                className="shrink-0 rounded-full px-3 py-1.5 text-sm text-[#493344]/80 data-[state=active]:bg-[#d98ca6] data-[state=active]:text-white"
+                className="shrink-0 rounded-full px-3 py-1.5 text-sm text-ink/80 data-[state=active]:bg-brand data-[state=active]:text-on-brand"
               >
                 {t.label}
               </TabsTrigger>
@@ -503,10 +531,10 @@ function DashboardShell({
             <OverviewTab />
           </TabsContent>
           <TabsContent value="diary" className="mt-0 outline-none">
-            <DiaryTab />
+            <DiaryTab autoCreate={tab === "diary" ? openCreate : false} />
           </TabsContent>
           <TabsContent value="memories" className="mt-0 outline-none">
-            <MemoriesTab />
+            <MemoriesTab autoCreate={tab === "memories" ? openCreate : false} />
           </TabsContent>
           <TabsContent value="moments" className="mt-0 outline-none">
             <MomentsTab />
@@ -520,6 +548,9 @@ function DashboardShell({
           <TabsContent value="playlist" className="mt-0 outline-none">
             <PlaylistTab />
           </TabsContent>
+          <TabsContent value="guestbook" className="mt-0 outline-none">
+            <GuestbookTab />
+          </TabsContent>
           <TabsContent value="appearance" className="mt-0 outline-none">
             <AppearanceTab />
           </TabsContent>
@@ -531,6 +562,29 @@ function DashboardShell({
 
 function OverviewTab() {
   const { data: stats, isLoading } = useStats(true);
+  const { data: entries = [] } = useEntries();
+  const { toast } = useToast();
+  const [exporting, setExporting] = useState(false);
+
+  async function exportJson() {
+    setExporting(true);
+    try {
+      await downloadJsonBackup();
+      toast({ title: "Backup downloaded — keep it somewhere safe 🌸" });
+    } catch (err) {
+      toast({ title: "Could not export", description: errMsg(err), variant: "destructive" });
+    } finally {
+      setExporting(false);
+    }
+  }
+
+  function exportPrintable() {
+    if (entries.length === 0) {
+      toast({ title: "No diary pages to print yet" });
+      return;
+    }
+    printDiaryBook(entries);
+  }
 
   const cards = [
     { label: "Diary Entries", value: stats?.entries },
@@ -549,15 +603,15 @@ function OverviewTab() {
         {cards.map((c) => (
           <Card
             key={c.label}
-            className="rounded-3xl border-[#f0d9e3] bg-white/80 shadow-sm"
+            className="rounded-3xl border-line bg-sheet/80 shadow-sm"
           >
             <CardContent className="p-4 sm:p-5">
               {isLoading || c.value === undefined ? (
-                <Skeleton className="h-8 w-12 bg-[#f8dce8]/70" />
+                <Skeleton className="h-8 w-12 bg-blush/70" />
               ) : (
-                <p className="font-serif-display text-3xl text-[#493344]">{c.value}</p>
+                <p className="font-serif-display text-3xl text-ink">{c.value}</p>
               )}
-              <p className="mt-1 text-xs uppercase tracking-wide text-[#493344]/60">
+              <p className="mt-1 text-xs uppercase tracking-wide text-ink/60">
                 {c.label}
               </p>
             </CardContent>
@@ -565,8 +619,32 @@ function OverviewTab() {
         ))}
       </div>
 
+      <section aria-label="Export and backup" className="rounded-3xl border border-line bg-sheet/80 p-5">
+        <h3 className="mb-1 font-serif-display text-lg text-ink">Export diary</h3>
+        <p className="mb-4 font-cormorant text-sm text-ink/60">
+          Keep a copy of your little world — a full data backup, or a print-ready book of every published page.
+        </p>
+        <div className="flex flex-wrap gap-3">
+          <Button
+            onClick={exportJson}
+            disabled={exporting}
+            className="rounded-full bg-brand text-on-brand hover:bg-brand-deep"
+          >
+            {exporting ? <Loader2 className="h-4 w-4 animate-spin" /> : <FileJson className="h-4 w-4" />}
+            Download JSON backup
+          </Button>
+          <Button
+            onClick={exportPrintable}
+            variant="outline"
+            className="rounded-full border-line text-ink hover:bg-blush"
+          >
+            <Printer className="h-4 w-4" /> Print / PDF book
+          </Button>
+        </div>
+      </section>
+
       <section aria-label="Recent activity">
-        <h3 className="mb-3 font-serif-display text-lg text-[#493344]">Recent activity</h3>
+        <h3 className="mb-3 font-serif-display text-lg text-ink">Recent activity</h3>
         {isLoading ? (
           <ListSkeleton rows={3} />
         ) : !stats || stats.recentEntries.length === 0 ? (
@@ -576,15 +654,15 @@ function OverviewTab() {
             {stats.recentEntries.map((e) => (
               <div
                 key={e.id}
-                className="flex flex-wrap items-center gap-3 rounded-2xl border border-[#f0d9e3] bg-white/80 p-4"
+                className="flex flex-wrap items-center gap-3 rounded-2xl border border-line bg-sheet/80 p-4"
               >
                 <div className="min-w-0 flex-1">
-                  <p className="truncate font-serif-display text-[#493344]">{e.title}</p>
-                  <p className="mt-0.5 text-xs text-[#493344]/55">
+                  <p className="truncate font-serif-display text-ink">{e.title}</p>
+                  <p className="mt-0.5 text-xs text-ink/55">
                     Updated {fmtDate(e.updatedAt)}
                   </p>
                 </div>
-                <Badge className="rounded-full bg-[#f8dce8] text-[#493344]">{e.mood}</Badge>
+                <Badge className="rounded-full bg-blush text-ink">{e.mood}</Badge>
                 <StatusBadges status={e.status} visibility={e.visibility} />
               </div>
             ))}
@@ -623,12 +701,17 @@ function emptyDiary(): DiaryForm {
   };
 }
 
-function DiaryTab() {
+function DiaryTab({ autoCreate = false }: { autoCreate?: boolean }) {
   const { data: entries, isLoading } = useEntries();
   const refreshAll = useRefreshAll();
   const { toast } = useToast();
   const [form, setForm] = useState<DiaryForm | null>(null);
   const [saving, setSaving] = useState(false);
+
+  // Quick-create (FAB): jump straight into a fresh page.
+  useEffect(() => {
+    if (autoCreate) setForm(emptyDiary());
+  }, [autoCreate]);
 
   function edit(e: DiaryEntry) {
     setForm({
@@ -679,11 +762,11 @@ function DiaryTab() {
   return (
     <div className="space-y-5">
       <div className="flex items-center justify-between">
-        <h3 className="font-serif-display text-lg text-[#493344]">Diary entries</h3>
+        <h3 className="font-serif-display text-lg text-ink">Diary entries</h3>
         {!form ? (
           <Button
             onClick={() => setForm(emptyDiary())}
-            className="rounded-full bg-[#d98ca6] text-white hover:bg-[#d98ca6]/85"
+            className="rounded-full bg-brand text-on-brand hover:bg-brand/85"
           >
             <Plus className="h-4 w-4" /> New Entry
           </Button>
@@ -699,7 +782,7 @@ function DiaryTab() {
         >
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-1.5">
-              <Label htmlFor="diary-title" className="text-[#493344]">
+              <Label htmlFor="diary-title" className="text-ink">
                 Title
               </Label>
               <Input
@@ -707,11 +790,11 @@ function DiaryTab() {
                 value={form.title}
                 onChange={(e) => setForm({ ...form, title: e.target.value })}
                 placeholder="A day worth remembering"
-                className="rounded-2xl border-[#f0d9e3] bg-white text-[#493344]"
+                className="rounded-2xl border-line bg-sheet text-ink"
               />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="diary-date" className="text-[#493344]">
+              <Label htmlFor="diary-date" className="text-ink">
                 Date
               </Label>
               <Input
@@ -719,11 +802,11 @@ function DiaryTab() {
                 type="date"
                 value={form.entryDate}
                 onChange={(e) => setForm({ ...form, entryDate: e.target.value })}
-                className="rounded-2xl border-[#f0d9e3] bg-white text-[#493344]"
+                className="rounded-2xl border-line bg-sheet text-ink"
               />
             </div>
             <div className="space-y-1.5">
-              <Label className="text-[#493344]">Mood</Label>
+              <Label className="text-ink">Mood</Label>
               <Select
                 value={form.mood}
                 onValueChange={(v) => {
@@ -731,10 +814,10 @@ function DiaryTab() {
                   if (m) setForm({ ...form, mood: m.name, moodEmoji: m.emoji });
                 }}
               >
-                <SelectTrigger className="rounded-2xl border-[#f0d9e3] bg-white text-[#493344]">
+                <SelectTrigger className="rounded-2xl border-line bg-sheet text-ink">
                   <SelectValue />
                 </SelectTrigger>
-                <SelectContent className="border-[#f0d9e3] bg-[#fff8f0] text-[#493344]">
+                <SelectContent className="border-line bg-cream text-ink">
                   {MOODS.map((m) => (
                     <SelectItem key={m.name} value={m.name}>
                       {m.emoji} {m.name}
@@ -744,30 +827,30 @@ function DiaryTab() {
               </Select>
             </div>
             <div className="space-y-1.5">
-              <Label className="text-[#493344]">Status</Label>
+              <Label className="text-ink">Status</Label>
               <Select
                 value={form.status}
                 onValueChange={(v) => setForm({ ...form, status: v })}
               >
-                <SelectTrigger className="rounded-2xl border-[#f0d9e3] bg-white text-[#493344]">
+                <SelectTrigger className="rounded-2xl border-line bg-sheet text-ink">
                   <SelectValue />
                 </SelectTrigger>
-                <SelectContent className="border-[#f0d9e3] bg-[#fff8f0] text-[#493344]">
+                <SelectContent className="border-line bg-cream text-ink">
                   <SelectItem value="published">Published</SelectItem>
                   <SelectItem value="draft">Draft</SelectItem>
                 </SelectContent>
               </Select>
             </div>
             <div className="space-y-1.5">
-              <Label className="text-[#493344]">Visibility</Label>
+              <Label className="text-ink">Visibility</Label>
               <Select
                 value={form.visibility}
                 onValueChange={(v) => setForm({ ...form, visibility: v })}
               >
-                <SelectTrigger className="rounded-2xl border-[#f0d9e3] bg-white text-[#493344]">
+                <SelectTrigger className="rounded-2xl border-line bg-sheet text-ink">
                   <SelectValue />
                 </SelectTrigger>
-                <SelectContent className="border-[#f0d9e3] bg-[#fff8f0] text-[#493344]">
+                <SelectContent className="border-line bg-cream text-ink">
                   <SelectItem value="public">Public</SelectItem>
                   <SelectItem value="private">Private</SelectItem>
                   <SelectItem value="unlisted">Unlisted</SelectItem>
@@ -775,7 +858,7 @@ function DiaryTab() {
               </Select>
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="diary-image" className="text-[#493344]">
+              <Label htmlFor="diary-image" className="text-ink">
                 Image
               </Label>
               <div className="flex items-center gap-2">
@@ -784,7 +867,7 @@ function DiaryTab() {
                   value={form.imageUrl}
                   onChange={(e) => setForm({ ...form, imageUrl: e.target.value })}
                   placeholder="https://... or upload"
-                  className="rounded-2xl border-[#f0d9e3] bg-white text-[#493344]"
+                  className="rounded-2xl border-line bg-sheet text-ink"
                 />
                 <UploadButton onUploaded={(url) => setForm({ ...form, imageUrl: url })} />
               </div>
@@ -800,7 +883,7 @@ function DiaryTab() {
           ) : null}
 
           <div className="space-y-2">
-            <Label className="text-[#493344]">Stickers</Label>
+            <Label className="text-ink">Stickers</Label>
             <div className="flex flex-wrap items-center gap-2">
               {STICKER_CHOICES.map((s) => {
                 const active = form.stickers.includes(s);
@@ -820,8 +903,8 @@ function DiaryTab() {
                     }
                     className={`h-9 w-9 rounded-full text-lg transition ${
                       active
-                        ? "bg-[#d98ca6] shadow"
-                        : "border border-[#f0d9e3] bg-white hover:bg-[#f8dce8]/60"
+                        ? "bg-brand shadow"
+                        : "border border-line bg-sheet hover:bg-blush/60"
                     }`}
                   >
                     {s}
@@ -832,7 +915,7 @@ function DiaryTab() {
             {form.stickers.length ? (
               <div className="flex flex-wrap gap-1.5">
                 {form.stickers.map((s) => (
-                  <Badge key={s} className="rounded-full bg-[#f8dce8] text-[#493344]">
+                  <Badge key={s} className="rounded-full bg-blush text-ink">
                     {s}
                   </Badge>
                 ))}
@@ -841,7 +924,7 @@ function DiaryTab() {
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="diary-content" className="text-[#493344]">
+            <Label htmlFor="diary-content" className="text-ink">
               Content
             </Label>
             <Textarea
@@ -850,7 +933,7 @@ function DiaryTab() {
               value={form.content}
               onChange={(e) => setForm({ ...form, content: e.target.value })}
               placeholder="Dear diary..."
-              className="font-handwriting rounded-2xl border-[#f0d9e3] bg-white text-lg text-[#493344]"
+              className="font-handwriting rounded-2xl border-line bg-sheet text-lg text-ink"
             />
           </div>
         </FormPanel>
@@ -865,13 +948,13 @@ function DiaryTab() {
           {entries.map((e) => (
             <div
               key={e.id}
-              className="flex flex-wrap items-center gap-3 rounded-2xl border border-[#f0d9e3] bg-white/80 p-4"
+              className="flex flex-wrap items-center gap-3 rounded-2xl border border-line bg-sheet/80 p-4"
             >
               <div className="min-w-0 flex-1">
-                <p className="truncate font-serif-display text-[#493344]">{e.title}</p>
-                <p className="mt-0.5 text-xs text-[#493344]/55">{fmtDate(e.entryDate)}</p>
+                <p className="truncate font-serif-display text-ink">{e.title}</p>
+                <p className="mt-0.5 text-xs text-ink/55">{fmtDate(e.entryDate)}</p>
               </div>
-              <Badge className="rounded-full bg-[#f8dce8] text-[#493344]">
+              <Badge className="rounded-full bg-blush text-ink">
                 {e.moodEmoji} {e.mood}
               </Badge>
               <StatusBadges status={e.status} visibility={e.visibility} />
@@ -881,7 +964,7 @@ function DiaryTab() {
                   variant="ghost"
                   onClick={() => edit(e)}
                   aria-label={`Edit ${e.title}`}
-                  className="text-[#493344]/70 hover:bg-[#f8dce8]"
+                  className="text-ink/70 hover:bg-blush"
                 >
                   <Pencil className="h-4 w-4" />
                 </Button>
@@ -922,12 +1005,17 @@ function emptyMemory(): MemoryForm {
   };
 }
 
-function MemoriesTab() {
+function MemoriesTab({ autoCreate = false }: { autoCreate?: boolean }) {
   const { data: memories, isLoading } = useMemories();
   const refreshAll = useRefreshAll();
   const { toast } = useToast();
   const [form, setForm] = useState<MemoryForm | null>(null);
   const [saving, setSaving] = useState(false);
+
+  // Quick-create (FAB): jump straight into a new memory.
+  useEffect(() => {
+    if (autoCreate) setForm(emptyMemory());
+  }, [autoCreate]);
 
   function edit(m: Memory) {
     setForm({
@@ -975,11 +1063,11 @@ function MemoriesTab() {
   return (
     <div className="space-y-5">
       <div className="flex items-center justify-between">
-        <h3 className="font-serif-display text-lg text-[#493344]">Memory wall</h3>
+        <h3 className="font-serif-display text-lg text-ink">Memory wall</h3>
         {!form ? (
           <Button
             onClick={() => setForm(emptyMemory())}
-            className="rounded-full bg-[#d98ca6] text-white hover:bg-[#d98ca6]/85"
+            className="rounded-full bg-brand text-on-brand hover:bg-brand/85"
           >
             <Plus className="h-4 w-4" /> New Memory
           </Button>
@@ -995,18 +1083,18 @@ function MemoriesTab() {
         >
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-1.5">
-              <Label htmlFor="mem-title" className="text-[#493344]">
+              <Label htmlFor="mem-title" className="text-ink">
                 Title
               </Label>
               <Input
                 id="mem-title"
                 value={form.title}
                 onChange={(e) => setForm({ ...form, title: e.target.value })}
-                className="rounded-2xl border-[#f0d9e3] bg-white text-[#493344]"
+                className="rounded-2xl border-line bg-sheet text-ink"
               />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="mem-date" className="text-[#493344]">
+              <Label htmlFor="mem-date" className="text-ink">
                 Date
               </Label>
               <Input
@@ -1014,11 +1102,11 @@ function MemoriesTab() {
                 type="date"
                 value={form.memoryDate}
                 onChange={(e) => setForm({ ...form, memoryDate: e.target.value })}
-                className="rounded-2xl border-[#f0d9e3] bg-white text-[#493344]"
+                className="rounded-2xl border-line bg-sheet text-ink"
               />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="mem-sticker" className="text-[#493344]">
+              <Label htmlFor="mem-sticker" className="text-ink">
                 Sticker emoji
               </Label>
               <Input
@@ -1026,11 +1114,11 @@ function MemoriesTab() {
                 value={form.sticker}
                 onChange={(e) => setForm({ ...form, sticker: e.target.value })}
                 placeholder="🌷"
-                className="rounded-2xl border-[#f0d9e3] bg-white text-[#493344]"
+                className="rounded-2xl border-line bg-sheet text-ink"
               />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="mem-image" className="text-[#493344]">
+              <Label htmlFor="mem-image" className="text-ink">
                 Image
               </Label>
               <div className="flex items-center gap-2">
@@ -1039,7 +1127,7 @@ function MemoriesTab() {
                   value={form.imageUrl}
                   onChange={(e) => setForm({ ...form, imageUrl: e.target.value })}
                   placeholder="https://... or upload"
-                  className="rounded-2xl border-[#f0d9e3] bg-white text-[#493344]"
+                  className="rounded-2xl border-line bg-sheet text-ink"
                 />
                 <UploadButton onUploaded={(url) => setForm({ ...form, imageUrl: url })} />
               </div>
@@ -1047,7 +1135,7 @@ function MemoriesTab() {
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="mem-caption" className="text-[#493344]">
+            <Label htmlFor="mem-caption" className="text-ink">
               Caption
             </Label>
             <Textarea
@@ -1055,7 +1143,7 @@ function MemoriesTab() {
               rows={3}
               value={form.caption}
               onChange={(e) => setForm({ ...form, caption: e.target.value })}
-              className="font-handwriting rounded-2xl border-[#f0d9e3] bg-white text-lg text-[#493344]"
+              className="font-handwriting rounded-2xl border-line bg-sheet text-lg text-ink"
             />
           </div>
 
@@ -1068,9 +1156,9 @@ function MemoriesTab() {
             <Label
               id="mem-featured-label"
               htmlFor="mem-featured"
-              className="flex items-center gap-1.5 text-[#493344]"
+              className="flex items-center gap-1.5 text-ink"
             >
-              <Star className="h-4 w-4 text-[#d98ca6]" /> Featured memory
+              <Star className="h-4 w-4 text-brand" /> Featured memory
             </Label>
           </div>
 
@@ -1093,7 +1181,7 @@ function MemoriesTab() {
           {memories.map((m) => (
             <Card
               key={m.id}
-              className="overflow-hidden rounded-3xl border-[#f0d9e3] bg-white/80 shadow-sm"
+              className="overflow-hidden rounded-3xl border-line bg-sheet/80 shadow-sm"
             >
               <CardContent className="space-y-2 p-4">
                 {m.imageUrl ? (
@@ -1104,25 +1192,25 @@ function MemoriesTab() {
                   />
                 ) : null}
                 <div className="flex items-center justify-between gap-2">
-                  <p className="truncate font-serif-display text-[#493344]">{m.title}</p>
+                  <p className="truncate font-serif-display text-ink">{m.title}</p>
                   {m.featured ? (
-                    <Star className="h-4 w-4 shrink-0 fill-[#d98ca6] text-[#d98ca6]" />
+                    <Star className="h-4 w-4 shrink-0 fill-brand text-brand" />
                   ) : null}
                 </div>
                 {m.caption ? (
-                  <p className="line-clamp-2 font-cormorant text-sm text-[#493344]/65">
+                  <p className="line-clamp-2 font-cormorant text-sm text-ink/65">
                     {m.sticker ? `${m.sticker} ` : ""}
                     {m.caption}
                   </p>
                 ) : null}
-                <p className="text-xs text-[#493344]/50">{fmtDate(m.memoryDate)}</p>
+                <p className="text-xs text-ink/50">{fmtDate(m.memoryDate)}</p>
                 <div className="flex justify-end gap-1">
                   <Button
                     size="icon"
                     variant="ghost"
                     onClick={() => edit(m)}
                     aria-label={`Edit ${m.title}`}
-                    className="text-[#493344]/70 hover:bg-[#f8dce8]"
+                    className="text-ink/70 hover:bg-blush"
                   >
                     <Pencil className="h-4 w-4" />
                   </Button>
@@ -1200,11 +1288,11 @@ function MomentsTab() {
   return (
     <div className="space-y-5">
       <div className="flex items-center justify-between">
-        <h3 className="font-serif-display text-lg text-[#493344]">Little moments</h3>
+        <h3 className="font-serif-display text-lg text-ink">Little moments</h3>
         {!form ? (
           <Button
             onClick={() => setForm(emptyMoment())}
-            className="rounded-full bg-[#d98ca6] text-white hover:bg-[#d98ca6]/85"
+            className="rounded-full bg-brand text-on-brand hover:bg-brand/85"
           >
             <Plus className="h-4 w-4" /> New Moment
           </Button>
@@ -1220,18 +1308,18 @@ function MomentsTab() {
         >
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-1.5">
-              <Label htmlFor="mom-title" className="text-[#493344]">
+              <Label htmlFor="mom-title" className="text-ink">
                 Title
               </Label>
               <Input
                 id="mom-title"
                 value={form.title}
                 onChange={(e) => setForm({ ...form, title: e.target.value })}
-                className="rounded-2xl border-[#f0d9e3] bg-white text-[#493344]"
+                className="rounded-2xl border-line bg-sheet text-ink"
               />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="mom-date" className="text-[#493344]">
+              <Label htmlFor="mom-date" className="text-ink">
                 Date
               </Label>
               <Input
@@ -1239,11 +1327,11 @@ function MomentsTab() {
                 type="date"
                 value={form.momentDate}
                 onChange={(e) => setForm({ ...form, momentDate: e.target.value })}
-                className="rounded-2xl border-[#f0d9e3] bg-white text-[#493344]"
+                className="rounded-2xl border-line bg-sheet text-ink"
               />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="mom-icon" className="text-[#493344]">
+              <Label htmlFor="mom-icon" className="text-ink">
                 Icon emoji
               </Label>
               <Input
@@ -1251,12 +1339,12 @@ function MomentsTab() {
                 value={form.icon}
                 onChange={(e) => setForm({ ...form, icon: e.target.value })}
                 placeholder="✨"
-                className="rounded-2xl border-[#f0d9e3] bg-white text-[#493344]"
+                className="rounded-2xl border-line bg-sheet text-ink"
               />
             </div>
           </div>
           <div className="space-y-1.5">
-            <Label htmlFor="mom-note" className="text-[#493344]">
+            <Label htmlFor="mom-note" className="text-ink">
               Note
             </Label>
             <Textarea
@@ -1264,7 +1352,7 @@ function MomentsTab() {
               rows={4}
               value={form.note}
               onChange={(e) => setForm({ ...form, note: e.target.value })}
-              className="font-handwriting rounded-2xl border-[#f0d9e3] bg-white text-lg text-[#493344]"
+              className="font-handwriting rounded-2xl border-line bg-sheet text-lg text-ink"
             />
           </div>
         </FormPanel>
@@ -1279,25 +1367,25 @@ function MomentsTab() {
           {moments.map((m) => (
             <div
               key={m.id}
-              className="flex flex-wrap items-center gap-3 rounded-2xl border border-[#f0d9e3] bg-white/80 p-4"
+              className="flex flex-wrap items-center gap-3 rounded-2xl border border-line bg-sheet/80 p-4"
             >
               <span className="text-2xl">{m.icon}</span>
               <div className="min-w-0 flex-1">
-                <p className="truncate font-serif-display text-[#493344]">{m.title}</p>
+                <p className="truncate font-serif-display text-ink">{m.title}</p>
                 {m.note ? (
-                  <p className="line-clamp-1 font-cormorant text-sm text-[#493344]/65">
+                  <p className="line-clamp-1 font-cormorant text-sm text-ink/65">
                     {m.note}
                   </p>
                 ) : null}
               </div>
-              <span className="text-xs text-[#493344]/50">{fmtDate(m.momentDate)}</span>
+              <span className="text-xs text-ink/50">{fmtDate(m.momentDate)}</span>
               <div className="flex gap-1">
                 <Button
                   size="icon"
                   variant="ghost"
                   onClick={() => edit(m)}
                   aria-label={`Edit ${m.title}`}
-                  className="text-[#493344]/70 hover:bg-[#f8dce8]"
+                  className="text-ink/70 hover:bg-blush"
                 >
                   <Pencil className="h-4 w-4" />
                 </Button>
@@ -1396,11 +1484,11 @@ function GalleryTab() {
   return (
     <div className="space-y-5">
       <div className="flex items-center justify-between">
-        <h3 className="font-serif-display text-lg text-[#493344]">Gallery</h3>
+        <h3 className="font-serif-display text-lg text-ink">Gallery</h3>
         {!form ? (
           <Button
             onClick={() => setForm(emptyGallery())}
-            className="rounded-full bg-[#d98ca6] text-white hover:bg-[#d98ca6]/85"
+            className="rounded-full bg-brand text-on-brand hover:bg-brand/85"
           >
             <Plus className="h-4 w-4" /> Add Photo
           </Button>
@@ -1416,7 +1504,7 @@ function GalleryTab() {
         >
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-1.5">
-              <Label htmlFor="gal-url" className="text-[#493344]">
+              <Label htmlFor="gal-url" className="text-ink">
                 Image URL
               </Label>
               <div className="flex items-center gap-2">
@@ -1425,13 +1513,13 @@ function GalleryTab() {
                   value={form.url}
                   onChange={(e) => setForm({ ...form, url: e.target.value })}
                   placeholder="https://... or upload"
-                  className="rounded-2xl border-[#f0d9e3] bg-white text-[#493344]"
+                  className="rounded-2xl border-line bg-sheet text-ink"
                 />
                 <UploadButton onUploaded={(url) => setForm({ ...form, url })} />
               </div>
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="gal-date" className="text-[#493344]">
+              <Label htmlFor="gal-date" className="text-ink">
                 Date
               </Label>
               <Input
@@ -1439,11 +1527,11 @@ function GalleryTab() {
                 type="date"
                 value={form.imageDate}
                 onChange={(e) => setForm({ ...form, imageDate: e.target.value })}
-                className="rounded-2xl border-[#f0d9e3] bg-white text-[#493344]"
+                className="rounded-2xl border-line bg-sheet text-ink"
               />
             </div>
             <div className="space-y-1.5 sm:col-span-2">
-              <Label htmlFor="gal-category" className="text-[#493344]">
+              <Label htmlFor="gal-category" className="text-ink">
                 Category
               </Label>
               <Input
@@ -1451,12 +1539,12 @@ function GalleryTab() {
                 value={form.category}
                 onChange={(e) => setForm({ ...form, category: e.target.value })}
                 placeholder="Travel, Us, Little things..."
-                className="rounded-2xl border-[#f0d9e3] bg-white text-[#493344]"
+                className="rounded-2xl border-line bg-sheet text-ink"
               />
             </div>
           </div>
           <div className="space-y-1.5">
-            <Label htmlFor="gal-caption" className="text-[#493344]">
+            <Label htmlFor="gal-caption" className="text-ink">
               Caption
             </Label>
             <Textarea
@@ -1464,7 +1552,7 @@ function GalleryTab() {
               rows={2}
               value={form.caption}
               onChange={(e) => setForm({ ...form, caption: e.target.value })}
-              className="font-handwriting rounded-2xl border-[#f0d9e3] bg-white text-lg text-[#493344]"
+              className="font-handwriting rounded-2xl border-line bg-sheet text-lg text-ink"
             />
           </div>
           {form.url ? (
@@ -1486,7 +1574,7 @@ function GalleryTab() {
           {sorted.map((g, i) => (
             <Card
               key={g.id}
-              className="overflow-hidden rounded-3xl border-[#f0d9e3] bg-white/80 shadow-sm"
+              className="overflow-hidden rounded-3xl border-line bg-sheet/80 shadow-sm"
             >
               <CardContent className="space-y-2 p-4">
                 <img
@@ -1495,11 +1583,11 @@ function GalleryTab() {
                   className="h-40 w-full rounded-2xl object-cover"
                 />
                 <div className="flex items-center justify-between gap-2">
-                  <p className="line-clamp-1 font-cormorant text-sm text-[#493344]/75">
+                  <p className="line-clamp-1 font-cormorant text-sm text-ink/75">
                     {g.caption || "Untitled photo"}
                   </p>
                   {g.category ? (
-                    <Badge className="shrink-0 rounded-full bg-[#e7ddf8] text-[#493344]">
+                    <Badge className="shrink-0 rounded-full bg-lav text-ink">
                       {g.category}
                     </Badge>
                   ) : null}
@@ -1512,7 +1600,7 @@ function GalleryTab() {
                       disabled={moving || i === 0}
                       onClick={() => move(i, -1)}
                       aria-label="Move up"
-                      className="text-[#493344]/70 hover:bg-[#f8dce8]"
+                      className="text-ink/70 hover:bg-blush"
                     >
                       <ChevronUp className="h-4 w-4" />
                     </Button>
@@ -1522,7 +1610,7 @@ function GalleryTab() {
                       disabled={moving || i === sorted.length - 1}
                       onClick={() => move(i, 1)}
                       aria-label="Move down"
-                      className="text-[#493344]/70 hover:bg-[#f8dce8]"
+                      className="text-ink/70 hover:bg-blush"
                     >
                       <ChevronDown className="h-4 w-4" />
                     </Button>
@@ -1533,7 +1621,7 @@ function GalleryTab() {
                       variant="ghost"
                       onClick={() => edit(g)}
                       aria-label="Edit photo"
-                      className="text-[#493344]/70 hover:bg-[#f8dce8]"
+                      className="text-ink/70 hover:bg-blush"
                     >
                       <Pencil className="h-4 w-4" />
                     </Button>
@@ -1560,10 +1648,11 @@ interface LetterForm {
   body: string;
   kind: string;
   isPrivate: boolean;
+  unlockAt: string;
 }
 
 function emptyLetter(): LetterForm {
-  return { id: null, title: "", body: "", kind: LETTER_KINDS[0], isPrivate: false };
+  return { id: null, title: "", body: "", kind: LETTER_KINDS[0], isPrivate: false, unlockAt: "" };
 }
 
 function LettersTab() {
@@ -1580,6 +1669,7 @@ function LettersTab() {
       body: l.body,
       kind: l.kind,
       isPrivate: l.isPrivate,
+      unlockAt: l.unlockAt ? new Date(l.unlockAt).toISOString().slice(0, 16) : "",
     });
   }
 
@@ -1596,6 +1686,7 @@ function LettersTab() {
         body: form.body,
         kind: form.kind,
         isPrivate: form.isPrivate,
+        unlockAt: form.unlockAt ? new Date(form.unlockAt).toISOString() : null,
       };
       if (form.id) await adminApi.update("/api/letters", form.id, body);
       else await adminApi.create("/api/letters", body);
@@ -1612,11 +1703,11 @@ function LettersTab() {
   return (
     <div className="space-y-5">
       <div className="flex items-center justify-between">
-        <h3 className="font-serif-display text-lg text-[#493344]">Letters</h3>
+        <h3 className="font-serif-display text-lg text-ink">Letters</h3>
         {!form ? (
           <Button
             onClick={() => setForm(emptyLetter())}
-            className="rounded-full bg-[#d98ca6] text-white hover:bg-[#d98ca6]/85"
+            className="rounded-full bg-brand text-on-brand hover:bg-brand/85"
           >
             <Plus className="h-4 w-4" /> New Letter
           </Button>
@@ -1632,23 +1723,23 @@ function LettersTab() {
         >
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-1.5">
-              <Label htmlFor="let-title" className="text-[#493344]">
+              <Label htmlFor="let-title" className="text-ink">
                 Title
               </Label>
               <Input
                 id="let-title"
                 value={form.title}
                 onChange={(e) => setForm({ ...form, title: e.target.value })}
-                className="rounded-2xl border-[#f0d9e3] bg-white text-[#493344]"
+                className="rounded-2xl border-line bg-sheet text-ink"
               />
             </div>
             <div className="space-y-1.5">
-              <Label className="text-[#493344]">Kind</Label>
+              <Label className="text-ink">Kind</Label>
               <Select value={form.kind} onValueChange={(v) => setForm({ ...form, kind: v })}>
-                <SelectTrigger className="rounded-2xl border-[#f0d9e3] bg-white text-[#493344]">
+                <SelectTrigger className="rounded-2xl border-line bg-sheet text-ink">
                   <SelectValue />
                 </SelectTrigger>
-                <SelectContent className="border-[#f0d9e3] bg-[#fff8f0] text-[#493344]">
+                <SelectContent className="border-line bg-cream text-ink">
                   {LETTER_KINDS.map((k) => (
                     <SelectItem key={k} value={k}>
                       {k}
@@ -1664,12 +1755,27 @@ function LettersTab() {
               checked={form.isPrivate}
               onCheckedChange={(v) => setForm({ ...form, isPrivate: v })}
             />
-            <Label htmlFor="let-private" className="text-[#493344]">
+            <Label htmlFor="let-private" className="text-ink">
               Private — only you can read it
             </Label>
           </div>
           <div className="space-y-1.5">
-            <Label htmlFor="let-body" className="text-[#493344]">
+            <Label htmlFor="let-unlock" className="text-ink">
+              Time capsule — unlock date (optional)
+            </Label>
+            <Input
+              id="let-unlock"
+              type="datetime-local"
+              value={form.unlockAt}
+              onChange={(e) => setForm({ ...form, unlockAt: e.target.value })}
+              className="rounded-2xl border-line bg-sheet text-ink"
+            />
+            <p className="text-xs text-ink/50">
+              Until this date arrives the letter stays sealed with a golden wax seal and a countdown.
+            </p>
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="let-body" className="text-ink">
               Letter body
             </Label>
             <Textarea
@@ -1677,7 +1783,7 @@ function LettersTab() {
               rows={8}
               value={form.body}
               onChange={(e) => setForm({ ...form, body: e.target.value })}
-              className="font-handwriting rounded-2xl border-[#f0d9e3] bg-white text-lg text-[#493344]"
+              className="font-handwriting rounded-2xl border-line bg-sheet text-lg text-ink"
             />
           </div>
         </FormPanel>
@@ -1692,17 +1798,22 @@ function LettersTab() {
           {letters.map((l) => (
             <div
               key={l.id}
-              className="flex flex-wrap items-center gap-3 rounded-2xl border border-[#f0d9e3] bg-white/80 p-4"
+              className="flex flex-wrap items-center gap-3 rounded-2xl border border-line bg-sheet/80 p-4"
             >
               <div className="min-w-0 flex-1">
-                <p className="truncate font-serif-display text-[#493344]">{l.title}</p>
-                <p className="line-clamp-1 font-cormorant text-sm text-[#493344]/65">
+                <p className="truncate font-serif-display text-ink">{l.title}</p>
+                <p className="line-clamp-1 font-cormorant text-sm text-ink/65">
                   {l.body}
                 </p>
               </div>
-              <Badge className="rounded-full bg-[#e7ddf8] text-[#493344]">{l.kind}</Badge>
+              <Badge className="rounded-full bg-lav text-ink">{l.kind}</Badge>
+              {l.unlockAt && new Date(l.unlockAt) > new Date() ? (
+                <Badge className="rounded-full bg-[#f7ecd6] text-[#8a6428]">
+                  <Clock className="mr-1 h-3 w-3" /> Sealed
+                </Badge>
+              ) : null}
               {l.isPrivate ? (
-                <Badge className="rounded-full bg-[#f8dce8] text-[#493344]">
+                <Badge className="rounded-full bg-blush text-ink">
                   <Lock className="mr-1 h-3 w-3" /> Private
                 </Badge>
               ) : null}
@@ -1712,7 +1823,7 @@ function LettersTab() {
                   variant="ghost"
                   onClick={() => edit(l)}
                   aria-label={`Edit ${l.title}`}
-                  className="text-[#493344]/70 hover:bg-[#f8dce8]"
+                  className="text-ink/70 hover:bg-blush"
                 >
                   <Pencil className="h-4 w-4" />
                 </Button>
@@ -1803,11 +1914,11 @@ function PlaylistTab() {
   return (
     <div className="space-y-5">
       <div className="flex items-center justify-between">
-        <h3 className="font-serif-display text-lg text-[#493344]">Playlist</h3>
+        <h3 className="font-serif-display text-lg text-ink">Playlist</h3>
         {!form ? (
           <Button
             onClick={() => setForm(emptySong())}
-            className="rounded-full bg-[#d98ca6] text-white hover:bg-[#d98ca6]/85"
+            className="rounded-full bg-brand text-on-brand hover:bg-brand/85"
           >
             <Plus className="h-4 w-4" /> Add Song
           </Button>
@@ -1823,51 +1934,51 @@ function PlaylistTab() {
         >
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-1.5">
-              <Label htmlFor="song-title" className="text-[#493344]">
+              <Label htmlFor="song-title" className="text-ink">
                 Title
               </Label>
               <Input
                 id="song-title"
                 value={form.title}
                 onChange={(e) => setForm({ ...form, title: e.target.value })}
-                className="rounded-2xl border-[#f0d9e3] bg-white text-[#493344]"
+                className="rounded-2xl border-line bg-sheet text-ink"
               />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="song-artist" className="text-[#493344]">
+              <Label htmlFor="song-artist" className="text-ink">
                 Artist
               </Label>
               <Input
                 id="song-artist"
                 value={form.artist}
                 onChange={(e) => setForm({ ...form, artist: e.target.value })}
-                className="rounded-2xl border-[#f0d9e3] bg-white text-[#493344]"
+                className="rounded-2xl border-line bg-sheet text-ink"
               />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="song-spotify" className="text-[#493344]">
+              <Label htmlFor="song-spotify" className="text-ink">
                 Spotify URL
               </Label>
               <Input
                 id="song-spotify"
                 value={form.spotifyUrl}
                 onChange={(e) => setForm({ ...form, spotifyUrl: e.target.value })}
-                className="rounded-2xl border-[#f0d9e3] bg-white text-[#493344]"
+                className="rounded-2xl border-line bg-sheet text-ink"
               />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="song-youtube" className="text-[#493344]">
+              <Label htmlFor="song-youtube" className="text-ink">
                 YouTube URL
               </Label>
               <Input
                 id="song-youtube"
                 value={form.youtubeUrl}
                 onChange={(e) => setForm({ ...form, youtubeUrl: e.target.value })}
-                className="rounded-2xl border-[#f0d9e3] bg-white text-[#493344]"
+                className="rounded-2xl border-line bg-sheet text-ink"
               />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="song-cover" className="text-[#493344]">
+              <Label htmlFor="song-cover" className="text-ink">
                 Cover image
               </Label>
               <div className="flex items-center gap-2">
@@ -1876,7 +1987,7 @@ function PlaylistTab() {
                   value={form.coverUrl}
                   onChange={(e) => setForm({ ...form, coverUrl: e.target.value })}
                   placeholder="https://... or upload"
-                  className="rounded-2xl border-[#f0d9e3] bg-white text-[#493344]"
+                  className="rounded-2xl border-line bg-sheet text-ink"
                 />
                 <UploadButton
                   label="Upload cover"
@@ -1886,7 +1997,7 @@ function PlaylistTab() {
             </div>
           </div>
           <div className="space-y-1.5">
-            <Label htmlFor="song-desc" className="text-[#493344]">
+            <Label htmlFor="song-desc" className="text-ink">
               Why this song
             </Label>
             <Textarea
@@ -1894,7 +2005,7 @@ function PlaylistTab() {
               rows={3}
               value={form.description}
               onChange={(e) => setForm({ ...form, description: e.target.value })}
-              className="font-handwriting rounded-2xl border-[#f0d9e3] bg-white text-lg text-[#493344]"
+              className="font-handwriting rounded-2xl border-line bg-sheet text-lg text-ink"
             />
           </div>
         </FormPanel>
@@ -1909,7 +2020,7 @@ function PlaylistTab() {
           {songs.map((s) => (
             <div
               key={s.id}
-              className="flex flex-wrap items-center gap-3 rounded-2xl border border-[#f0d9e3] bg-white/80 p-4"
+              className="flex flex-wrap items-center gap-3 rounded-2xl border border-line bg-sheet/80 p-4"
             >
               {s.coverUrl ? (
                 <img
@@ -1918,16 +2029,16 @@ function PlaylistTab() {
                   className="h-12 w-12 shrink-0 rounded-xl object-cover"
                 />
               ) : (
-                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#f8dce8]">
-                  <Sparkles className="h-5 w-5 text-[#d98ca6]" />
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-blush">
+                  <Sparkles className="h-5 w-5 text-brand" />
                 </div>
               )}
               <div className="min-w-0 flex-1">
-                <p className="truncate font-serif-display text-[#493344]">
+                <p className="truncate font-serif-display text-ink">
                   {s.title} <span className="text-sm font-normal">— {s.artist}</span>
                 </p>
                 {s.description ? (
-                  <p className="line-clamp-1 font-cormorant text-sm text-[#493344]/65">
+                  <p className="line-clamp-1 font-cormorant text-sm text-ink/65">
                     {s.description}
                   </p>
                 ) : null}
@@ -1935,7 +2046,7 @@ function PlaylistTab() {
               {s.spotifyUrl ? (
                 <Badge
                   variant="outline"
-                  className="rounded-full border-[#f0d9e3] text-[#493344]/70"
+                  className="rounded-full border-line text-ink/70"
                 >
                   Spotify
                 </Badge>
@@ -1943,7 +2054,7 @@ function PlaylistTab() {
               {s.youtubeUrl ? (
                 <Badge
                   variant="outline"
-                  className="rounded-full border-[#f0d9e3] text-[#493344]/70"
+                  className="rounded-full border-line text-ink/70"
                 >
                   YouTube
                 </Badge>
@@ -1954,7 +2065,7 @@ function PlaylistTab() {
                   variant="ghost"
                   onClick={() => edit(s)}
                   aria-label={`Edit ${s.title}`}
-                  className="text-[#493344]/70 hover:bg-[#f8dce8]"
+                  className="text-ink/70 hover:bg-blush"
                 >
                   <Pencil className="h-4 w-4" />
                 </Button>
@@ -1978,6 +2089,7 @@ interface AppearanceForm {
   brandPhrase: string;
   aboutText: string;
   profileImage: string;
+  theme: ThemeId;
   musicEnabled: boolean;
   animationsEnabled: boolean;
   sections: Record<string, boolean>;
@@ -1997,6 +2109,7 @@ function AppearanceTab() {
         brandPhrase: settings.brandPhrase ?? "",
         aboutText: settings.aboutText ?? "",
         profileImage: settings.profileImage ?? "",
+        theme: isThemeId(settings.theme) ? settings.theme : "blush",
         musicEnabled: settings.musicEnabled,
         animationsEnabled: settings.animationsEnabled,
         sections: parseSections(settings.sectionsConfig),
@@ -2013,10 +2126,13 @@ function AppearanceTab() {
         brandPhrase: form.brandPhrase,
         aboutText: form.aboutText,
         profileImage: form.profileImage || null,
+        theme: form.theme,
         musicEnabled: form.musicEnabled,
         animationsEnabled: form.animationsEnabled,
         sectionsConfig: form.sections,
       });
+      // Apply the chosen theme instantly for this visitor too.
+      applyTheme(form.theme);
       toast({ title: "Saved — your world has been updated 💗" });
       refreshAll();
     } catch (err) {
@@ -2039,31 +2155,31 @@ function AppearanceTab() {
       >
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="space-y-1.5">
-            <Label htmlFor="set-welcome" className="text-[#493344]">
+            <Label htmlFor="set-welcome" className="text-ink">
               Welcome title
             </Label>
             <Input
               id="set-welcome"
               value={form.welcomeTitle}
               onChange={(e) => setForm({ ...form, welcomeTitle: e.target.value })}
-              className="rounded-2xl border-[#f0d9e3] bg-white text-[#493344]"
+              className="rounded-2xl border-line bg-sheet text-ink"
             />
           </div>
           <div className="space-y-1.5">
-            <Label htmlFor="set-phrase" className="text-[#493344]">
+            <Label htmlFor="set-phrase" className="text-ink">
               Brand phrase
             </Label>
             <Input
               id="set-phrase"
               value={form.brandPhrase}
               onChange={(e) => setForm({ ...form, brandPhrase: e.target.value })}
-              className="rounded-2xl border-[#f0d9e3] bg-white text-[#493344]"
+              className="rounded-2xl border-line bg-sheet text-ink"
             />
           </div>
         </div>
 
         <div className="space-y-1.5">
-          <Label htmlFor="set-about" className="text-[#493344]">
+          <Label htmlFor="set-about" className="text-ink">
             About me
           </Label>
           <Textarea
@@ -2071,7 +2187,7 @@ function AppearanceTab() {
             rows={8}
             value={form.aboutText}
             onChange={(e) => setForm({ ...form, aboutText: e.target.value })}
-            className="font-handwriting rounded-2xl border-[#f0d9e3] bg-white text-lg text-[#493344]"
+            className="font-handwriting rounded-2xl border-line bg-sheet text-lg text-ink"
           />
         </div>
 
@@ -2080,18 +2196,18 @@ function AppearanceTab() {
             <img
               src={form.profileImage}
               alt="Profile preview"
-              className="h-20 w-20 rounded-full object-cover ring-2 ring-[#d98ca6]"
+              className="h-20 w-20 rounded-full object-cover ring-2 ring-brand"
             />
           ) : (
-            <div className="flex h-20 w-20 items-center justify-center rounded-full bg-[#f8dce8] ring-2 ring-[#d98ca6]">
-              <Sparkles className="h-7 w-7 text-[#d98ca6]" />
+            <div className="flex h-20 w-20 items-center justify-center rounded-full bg-blush ring-2 ring-brand">
+              <Sparkles className="h-7 w-7 text-brand" />
             </div>
           )}
           <Input
             value={form.profileImage}
             onChange={(e) => setForm({ ...form, profileImage: e.target.value })}
             placeholder="Profile photo URL"
-            className="max-w-xs rounded-2xl border-[#f0d9e3] bg-white text-[#493344]"
+            className="max-w-xs rounded-2xl border-line bg-sheet text-ink"
             aria-label="Profile photo URL"
           />
           <UploadButton
@@ -2100,11 +2216,34 @@ function AppearanceTab() {
           />
         </div>
 
+        <div className="space-y-1.5">
+          <Label className="text-ink">Theme — the colour of the whole world</Label>
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+            {THEMES.map((t) => (
+              <button
+                key={t.id}
+                type="button"
+                onClick={() => setForm({ ...form, theme: t.id })}
+                className={`flex flex-col items-center gap-1 rounded-2xl border px-3 py-3 transition ${
+                  form.theme === t.id
+                    ? "border-brand bg-blush shadow-[0_6px_18px_var(--glass-shadow)]"
+                    : "border-line bg-sheet/70 hover:bg-blush/50"
+                }`}
+                aria-pressed={form.theme === t.id}
+              >
+                <span className="text-2xl" aria-hidden>{t.emoji}</span>
+                <span className="text-sm font-medium text-ink">{t.label}</span>
+                <span className="text-[11px] text-mut">{t.hint}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+
         <div className="grid gap-3 sm:grid-cols-2">
-          <div className="flex items-center justify-between rounded-2xl border border-[#f0d9e3] bg-white/70 px-4 py-3">
+          <div className="flex items-center justify-between rounded-2xl border border-line bg-sheet/70 px-4 py-3">
             <div>
-              <p className="text-sm text-[#493344]">Ambient music</p>
-              <p className="text-xs text-[#493344]/50">Play soft music in the background</p>
+              <p className="text-sm text-ink">Ambient music</p>
+              <p className="text-xs text-ink/50">Play soft music in the background</p>
             </div>
             <Switch
               checked={form.musicEnabled}
@@ -2112,10 +2251,10 @@ function AppearanceTab() {
               aria-label="Enable ambient music"
             />
           </div>
-          <div className="flex items-center justify-between rounded-2xl border border-[#f0d9e3] bg-white/70 px-4 py-3">
+          <div className="flex items-center justify-between rounded-2xl border border-line bg-sheet/70 px-4 py-3">
             <div>
-              <p className="text-sm text-[#493344]">Animations</p>
-              <p className="text-xs text-[#493344]/50">Gentle motion across the site</p>
+              <p className="text-sm text-ink">Animations</p>
+              <p className="text-xs text-ink/50">Gentle motion across the site</p>
             </div>
             <Switch
               checked={form.animationsEnabled}
@@ -2126,16 +2265,16 @@ function AppearanceTab() {
         </div>
 
         <div className="space-y-2">
-          <Label className="text-[#493344]">Section visibility</Label>
+          <Label className="text-ink">Section visibility</Label>
           <div className="grid gap-3 sm:grid-cols-2">
             {SECTION_KEYS.map((key) => (
               <div
                 key={key}
-                className="flex items-center justify-between rounded-2xl border border-[#f0d9e3] bg-white/70 px-4 py-3"
+                className="flex items-center justify-between rounded-2xl border border-line bg-sheet/70 px-4 py-3"
               >
                 <div>
-                  <p className="text-sm capitalize text-[#493344]">{key}</p>
-                  <p className="text-xs text-[#493344]/50">{SECTION_HINTS[key]}</p>
+                  <p className="text-sm capitalize text-ink">{key}</p>
+                  <p className="text-xs text-ink/50">{SECTION_HINTS[key]}</p>
                 </div>
                 <Switch
                   checked={form.sections[key]}
@@ -2149,6 +2288,82 @@ function AppearanceTab() {
           </div>
         </div>
       </FormPanel>
+    </div>
+  );
+}
+
+function GuestbookTab() {
+  const { data: messages, isLoading } = useGuestbookAdmin(true);
+  const refreshAll = useRefreshAll();
+  const { toast } = useToast();
+
+  async function setApproved(m: GuestbookMessage, approved: boolean) {
+    try {
+      await adminApi.update("/api/guestbook", m.id, { approved });
+      toast({ title: approved ? "Petal pinned to the wall 🌸" : "Petal hidden" });
+      refreshAll();
+    } catch (err) {
+      toast({ title: "Could not update message", description: errMsg(err), variant: "destructive" });
+    }
+  }
+
+  return (
+    <div className="space-y-5">
+      <div className="flex items-center justify-between">
+        <h3 className="font-serif-display text-lg text-ink">Guestbook — warm petals</h3>
+      </div>
+      <p className="font-cormorant text-sm text-ink/60">
+        Notes visitors left for Kamali. Hidden petals stay saved but are not shown on the wall.
+      </p>
+
+      {isLoading ? (
+        <ListSkeleton rows={4} />
+      ) : !messages || messages.length === 0 ? (
+        <Empty>No petals yet — share your diary link so friends can say hello 🌷</Empty>
+      ) : (
+        <div className="pastel-scroll max-h-[55vh] space-y-2 overflow-y-auto pr-1">
+          {messages.map((m) => (
+            <div
+              key={m.id}
+              className={`flex flex-wrap items-center gap-3 rounded-2xl border border-line p-4 ${
+                m.approved ? "bg-sheet/80" : "bg-blush/30"
+              }`}
+            >
+              <span className="text-2xl" aria-hidden>{m.flower}</span>
+              <div className="min-w-0 flex-1">
+                <p className="truncate font-cormorant text-base text-ink">
+                  {m.message}
+                </p>
+                <p className="mt-0.5 text-xs text-ink/55">
+                  — {m.name} · {fmtDate(m.createdAt)}
+                </p>
+              </div>
+              <Badge
+                className={`rounded-full ${m.approved ? "bg-blush text-ink" : "bg-lav text-ink"}`}
+              >
+                {m.approved ? "Visible" : "Hidden"}
+              </Badge>
+              <div className="flex gap-1">
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  onClick={() => setApproved(m, !m.approved)}
+                  className="rounded-full text-ink/70 hover:bg-blush"
+                  aria-label={m.approved ? `Hide message from ${m.name}` : `Show message from ${m.name}`}
+                >
+                  {m.approved ? "Hide" : "Show"}
+                </Button>
+                <DeleteButton
+                  collection="/api/guestbook"
+                  id={m.id}
+                  label="Message"
+                  onDone={refreshAll}
+                />
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

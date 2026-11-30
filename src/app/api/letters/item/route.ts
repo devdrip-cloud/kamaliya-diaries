@@ -16,6 +16,8 @@ export async function PUT(req: NextRequest, _ctx: { params: Promise<Record<strin
         body: body.body !== undefined ? String(body.body).slice(0, 20000) : undefined,
         kind: body.kind !== undefined ? body.kind : undefined,
         isPrivate: body.isPrivate !== undefined ? Boolean(body.isPrivate) : undefined,
+        unlockAt:
+          body.unlockAt !== undefined ? (body.unlockAt ? new Date(body.unlockAt) : null) : undefined,
       },
     });
     return ok(letter);

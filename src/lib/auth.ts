@@ -6,7 +6,13 @@ const SESSION_COOKIE = "kd_session";
 const SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 
 function getSecret(): string {
-  return process.env.AUTH_SECRET || "kamaliya-diaries-local-secret-do-not-use-in-prod";
+  const secret = process.env.AUTH_SECRET;
+  if (!secret && process.env.NODE_ENV === "production") {
+    throw new Error(
+      "AUTH_SECRET must be set in production — refusing to sign sessions with the built-in fallback."
+    );
+  }
+  return secret || "kamaliya-diaries-local-secret-do-not-use-in-prod";
 }
 
 export function hashPassword(password: string): string {
@@ -77,8 +83,15 @@ export async function clearSessionCookie(): Promise<void> {
 export async function ensureAdminSeed(): Promise<void> {
   const admin = await db.admin.findUnique({ where: { id: "main" } });
   if (!admin) {
-    const password = process.env.ADMIN_PASSWORD || "kamaliya2025";
-    await db.admin.create({ data: { id: "main", passwordHash: hashPassword(password) } });
+    const password = process.env.ADMIN_PASSWORD;
+    if (!password && process.env.NODE_ENV === "production") {
+      throw new Error(
+        "ADMIN_PASSWORD must be set in production — the default fallback password is forbidden."
+      );
+    }
+    await db.admin.create({
+      data: { id: "main", passwordHash: hashPassword(password || "kamaliya2025") },
+    });
   }
 }
 

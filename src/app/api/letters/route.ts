@@ -7,7 +7,17 @@ export async function GET() {
   const authed = await isAuthenticated();
   const letters = await db.letter.findMany({ orderBy: { createdAt: "desc" } });
   // Private letters are never exposed to unauthenticated visitors.
-  return ok(authed ? letters : letters.filter((l) => !l.isPrivate));
+  const visible = authed ? letters : letters.filter((l) => !l.isPrivate);
+  // Time capsules: keep their contents sealed until unlockAt arrives
+  // (the body is stripped server-side so it never reaches the browser).
+  const now = Date.now();
+  return ok(
+    visible.map((l) =>
+      !authed && l.unlockAt && new Date(l.unlockAt).getTime() > now
+        ? { ...l, body: "", locked: true }
+        : { ...l, locked: false }
+    )
+  );
 }
 
 export async function POST(req: NextRequest) {
@@ -22,6 +32,7 @@ export async function POST(req: NextRequest) {
         body: String(body.body).slice(0, 20000),
         kind: body.kind || "Future",
         isPrivate: Boolean(body.isPrivate),
+        unlockAt: body.unlockAt ? new Date(body.unlockAt) : null,
       },
     });
     return ok(letter);

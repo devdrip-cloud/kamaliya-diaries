@@ -43,96 +43,34 @@
   --radius-xl: calc(var(--radius) + 4px);
 }
 
-:root {
-  --radius: 0.625rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.646 0.222 41.116);
-  --chart-2: oklch(0.6 0.118 184.704);
-  --chart-3: oklch(0.398 0.07 227.392);
-  --chart-4: oklch(0.828 0.189 84.429);
-  --chart-5: oklch(0.769 0.188 70.08);
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
-}
-
-.dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.488 0.243 264.376);
-  --chart-2: oklch(0.696 0.17 162.48);
-  --chart-3: oklch(0.769 0.188 70.08);
-  --chart-4: oklch(0.627 0.265 303.9);
-  --chart-5: oklch(0.645 0.246 16.439);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
-}
-
-@layer base {
-  * {
-    @apply border-border outline-ring/50;
-  }
-  body {
-    @apply bg-background text-foreground;
-  }
-}
-
 /* ============================================
    KAMALIYA DIARIES — BRAND DESIGN SYSTEM
+   WCAG AA palette · 4 theme modes · Cormorant body type
    ============================================ */
 
+/* ---------- Theme 1: Blush & Rose (default) ---------- */
 :root {
-  --blush: #f8dce8;
-  --soft-pink: #f3bfd2;
-  --cream: #fff8f0;
-  --lavender: #e7ddf8;
-  --rose-gold: #c89a9a;
-  --deep-plum: #493344;
+  --radius: 1rem;
 
+  /* brand tokens */
+  --brand: #d98ca6;
+  --brand-deep: #c97a94;
+  --on-brand: #ffffff;
+  /* WCAG AA on #fff8f0 / #ffffff */
+  --rosegold: #9d6168;
+  --mut: #664b59;
+  --ink: #493344;
+  --ink-soft: #5d4756;
+  --ink-body: #544050;
+  --blush: #f8dce8;
+  --soft: #f3bfd2;
+  --lav: #e7ddf8;
+  --cream: #fff8f0;
+  --sheet: #ffffff;
+  --paper: #fffdf8;
+  --line: #f0d9e3;
+
+  /* shadcn tokens */
   --background: #fff8f0;
   --foreground: #493344;
   --card: #ffffff;
@@ -144,66 +82,364 @@
   --secondary: #f8dce8;
   --secondary-foreground: #493344;
   --muted: #f6ecef;
-  --muted-foreground: #8a6f7d;
+  --muted-foreground: #664b59;
   --accent: #e7ddf8;
   --accent-foreground: #493344;
-  --destructive: #c05a6a;
+  --destructive: #b04a5c;
   --destructive-foreground: #ffffff;
   --border: #f0d9e3;
   --input: #f0d9e3;
   --ring: #d98ca6;
-  --radius: 1rem;
+  --chart-1: #d98ca6;
+  --chart-2: #9d6168;
+  --chart-3: #e7ddf8;
+  --chart-4: #664b59;
+  --chart-5: #f3bfd2;
+  --sidebar: #fff8f0;
+  --sidebar-foreground: #493344;
+  --sidebar-primary: #d98ca6;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #f8dce8;
+  --sidebar-accent-foreground: #493344;
+  --sidebar-border: #f0d9e3;
+  --sidebar-ring: #d98ca6;
+
+  /* dreamy background gradient stops */
+  --dreamy-a: rgba(243, 191, 210, 0.45);
+  --dreamy-b: rgba(231, 221, 248, 0.5);
+  --dreamy-c: rgba(248, 220, 232, 0.55);
+  --dreamy-1: #fff8f0;
+  --dreamy-2: #fdf0f5;
+  --dreamy-3: #f5effa;
+  --glass: rgba(255, 255, 255, 0.55);
+  --glass-border: rgba(255, 255, 255, 0.65);
+  --glass-shadow: rgba(200, 154, 154, 0.18);
+  --grain-opacity: 0.35;
+  --grain-tint: rgba(248, 220, 232, 0.35);
+  --vignette: rgba(248, 220, 232, 0.35);
+}
+
+/* ---------- Theme 2: Matcha & Sage ---------- */
+[data-theme="matcha"] {
+  --brand: #7fa876;
+  --brand-deep: #6d9663;
+  --on-brand: #ffffff;
+  --rosegold: #567d54;
+  --mut: #4e604e;
+  --ink: #35493c;
+  --ink-soft: #46584a;
+  --ink-body: #3f5243;
+  --blush: #e2efdb;
+  --soft: #c9e2bd;
+  --lav: #dcead8;
+  --cream: #f5f9f2;
+  --sheet: #ffffff;
+  --paper: #fbfdf9;
+  --line: #d7e4cf;
+
+  --background: #f5f9f2;
+  --foreground: #35493c;
+  --card: #ffffff;
+  --card-foreground: #35493c;
+  --popover: #ffffff;
+  --popover-foreground: #35493c;
+  --primary: #7fa876;
+  --primary-foreground: #ffffff;
+  --secondary: #e2efdb;
+  --secondary-foreground: #35493c;
+  --muted: #eef4ea;
+  --muted-foreground: #4e604e;
+  --accent: #dcead8;
+  --accent-foreground: #35493c;
+  --destructive: #b04a5c;
+  --destructive-foreground: #ffffff;
+  --border: #d7e4cf;
+  --input: #d7e4cf;
+  --ring: #7fa876;
+
+  --dreamy-a: rgba(201, 226, 189, 0.45);
+  --dreamy-b: rgba(220, 234, 216, 0.5);
+  --dreamy-c: rgba(226, 239, 219, 0.55);
+  --dreamy-1: #f5f9f2;
+  --dreamy-2: #f0f7ec;
+  --dreamy-3: #eaf3ec;
+  --glass: rgba(255, 255, 255, 0.55);
+  --glass-border: rgba(255, 255, 255, 0.65);
+  --glass-shadow: rgba(126, 168, 118, 0.18);
+  --grain-tint: rgba(226, 239, 219, 0.35);
+  --vignette: rgba(226, 239, 219, 0.4);
+}
+
+/* ---------- Theme 3: Lavender Mist ---------- */
+[data-theme="lavender"] {
+  --brand: #a583c9;
+  --brand-deep: #9270b8;
+  --on-brand: #ffffff;
+  --rosegold: #6e5394;
+  --mut: #5c4a73;
+  --ink: #3d2f52;
+  --ink-soft: #4c3c63;
+  --ink-body: #463758;
+  --blush: #ece2f9;
+  --soft: #dcc8f0;
+  --lav: #e7ddf8;
+  --cream: #faf7fe;
+  --sheet: #ffffff;
+  --paper: #fdfbff;
+  --line: #e3d5f2;
+
+  --background: #faf7fe;
+  --foreground: #3d2f52;
+  --card: #ffffff;
+  --card-foreground: #3d2f52;
+  --popover: #ffffff;
+  --popover-foreground: #3d2f52;
+  --primary: #a583c9;
+  --primary-foreground: #ffffff;
+  --secondary: #ece2f9;
+  --secondary-foreground: #3d2f52;
+  --muted: #f2ecfa;
+  --muted-foreground: #5c4a73;
+  --accent: #e7ddf8;
+  --accent-foreground: #3d2f52;
+  --destructive: #b04a5c;
+  --destructive-foreground: #ffffff;
+  --border: #e3d5f2;
+  --input: #e3d5f2;
+  --ring: #a583c9;
+
+  --dreamy-a: rgba(220, 200, 240, 0.45);
+  --dreamy-b: rgba(231, 221, 248, 0.55);
+  --dreamy-c: rgba(236, 226, 249, 0.5);
+  --dreamy-1: #faf7fe;
+  --dreamy-2: #f5f0fb;
+  --dreamy-3: #f0eaf9;
+  --glass: rgba(255, 255, 255, 0.55);
+  --glass-border: rgba(255, 255, 255, 0.65);
+  --glass-shadow: rgba(165, 131, 201, 0.2);
+  --grain-tint: rgba(236, 226, 249, 0.35);
+  --vignette: rgba(236, 226, 249, 0.4);
+}
+
+/* ---------- Theme 4: Starlit Night (dark) ---------- */
+[data-theme="starlit"] {
+  --brand: #e6c8a2;
+  --brand-deep: #d9b489;
+  --on-brand: #2a1f30;
+  --rosegold: #e6c8a2;
+  --mut: #c9b2c4;
+  --ink: #f3e9ef;
+  --ink-soft: #e4d5de;
+  --ink-body: #dccddd;
+  --blush: #352640;
+  --soft: #4a3560;
+  --lav: #3a2b4d;
+  --cream: #1e1622;
+  --sheet: #2a1f30;
+  --paper: #271c2e;
+  --line: #3d2c46;
+
+  --background: #1e1622;
+  --foreground: #f3e9ef;
+  --card: #2a1f30;
+  --card-foreground: #f3e9ef;
+  --popover: #2a1f30;
+  --popover-foreground: #f3e9ef;
+  --primary: #e6c8a2;
+  --primary-foreground: #2a1f30;
+  --secondary: #352640;
+  --secondary-foreground: #f3e9ef;
+  --muted: #322440;
+  --muted-foreground: #c9b2c4;
+  --accent: #3a2b4d;
+  --accent-foreground: #f3e9ef;
+  --destructive: #d97a8c;
+  --destructive-foreground: #1e1622;
+  --border: #3d2c46;
+  --input: #3d2c46;
+  --ring: #e6c8a2;
+  --chart-1: #e6c8a2;
+  --chart-2: #c9b2c4;
+  --chart-3: #4a3560;
+  --chart-4: #dccddd;
+  --chart-5: #9270b8;
+  --sidebar: #1e1622;
+  --sidebar-foreground: #f3e9ef;
+  --sidebar-primary: #e6c8a2;
+  --sidebar-primary-foreground: #2a1f30;
+  --sidebar-accent: #352640;
+  --sidebar-accent-foreground: #f3e9ef;
+  --sidebar-border: #3d2c46;
+  --sidebar-ring: #e6c8a2;
+
+  --dreamy-a: rgba(74, 53, 96, 0.5);
+  --dreamy-b: rgba(58, 43, 77, 0.6);
+  --dreamy-c: rgba(53, 38, 64, 0.55);
+  --dreamy-1: #1e1622;
+  --dreamy-2: #241a2b;
+  --dreamy-3: #201732;
+  --glass: rgba(42, 31, 48, 0.6);
+  --glass-border: rgba(230, 200, 162, 0.14);
+  --glass-shadow: rgba(0, 0, 0, 0.4);
+  --grain-opacity: 0.22;
+  --grain-tint: rgba(230, 200, 162, 0.06);
+  --vignette: rgba(10, 5, 14, 0.5);
 }
 
 @theme inline {
+  --color-brand: var(--brand);
+  --color-brand-deep: var(--brand-deep);
+  --color-on-brand: var(--on-brand);
+  --color-rosegold: var(--rosegold);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-ink-body: var(--ink-body);
+  --color-mut: var(--mut);
   --color-blush: var(--blush);
-  --color-soft-pink: var(--soft-pink);
+  --color-soft: var(--soft);
+  --color-lav: var(--lav);
   --color-cream: var(--cream);
-  --color-lavender: var(--lavender);
-  --color-rose-gold: var(--rose-gold);
-  --color-deep-plum: var(--deep-plum);
+  --color-sheet: var(--sheet);
+  --color-paper: var(--paper);
+  --color-line: var(--line);
+  --color-deep-plum: var(--ink);
 }
 
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+}
+
+/* ---------- Typography ---------- */
+/* Literary body: Cormorant Garamond for body copy; Poppins for UI controls. */
 body {
-  font-family: var(--font-poppins), sans-serif;
-  color: var(--deep-plum);
+  font-family: var(--font-cormorant), Georgia, serif;
+  font-size: 1.075rem;
+  line-height: 1.7;
+  color: var(--ink-body);
   background: var(--cream);
+  font-weight: 500;
 }
 
+/* Reserve handwriting exclusively for decorative titles & callouts */
 .font-serif-display { font-family: var(--font-playfair), serif; }
-.font-cormorant { font-family: var(--font-cormorant), serif; }
+.font-cormorant { font-family: var(--font-cormorant), Georgia, serif; }
 .font-handwriting { font-family: var(--font-dancing), cursive; }
 
-/* Dreamy page background */
+/* UI chrome (buttons, inputs, nav, labels) stays on Poppins for legibility */
+button,
+input,
+textarea,
+select,
+label,
+[role="button"] {
+  font-family: var(--font-poppins), system-ui, sans-serif;
+  line-height: 1.5;
+}
+
+/* Diary / letter long-form body copy */
+.diary-prose {
+  font-family: var(--font-cormorant), Georgia, serif;
+  font-size: 1.15rem;
+  line-height: 1.85;
+  color: var(--ink-body);
+  font-weight: 500;
+}
+.diary-prose p { margin: 0.65em 0; }
+.diary-prose h1, .diary-prose h2, .diary-prose h3 {
+  font-family: var(--font-playfair), serif;
+  color: var(--ink);
+  font-weight: 600;
+  margin: 1.1em 0 0.4em;
+}
+.diary-prose h1 { font-size: 1.5rem; }
+.diary-prose h2 { font-size: 1.3rem; }
+.diary-prose h3 { font-size: 1.15rem; }
+.diary-prose ul, .diary-prose ol { margin: 0.65em 0; padding-left: 1.4em; }
+.diary-prose ul { list-style: none; }
+.diary-prose ul > li { position: relative; padding-left: 1.2em; margin: 0.3em 0; }
+.diary-prose ul > li::before { content: "🌸"; position: absolute; left: 0; font-size: 0.75em; top: 0.4em; }
+.diary-prose ol { list-style: decimal; }
+.diary-prose ol > li { margin: 0.3em 0; }
+.diary-prose blockquote {
+  border-left: 3px solid var(--brand);
+  padding: 0.35em 0 0.35em 1em;
+  margin: 0.8em 0;
+  font-style: italic;
+  color: var(--rosegold);
+  background: color-mix(in srgb, var(--blush) 40%, transparent);
+  border-radius: 0 0.75rem 0.75rem 0;
+}
+.diary-prose img { border-radius: 1rem; max-width: 100%; height: auto; margin: 0.8em 0; box-shadow: 0 8px 24px var(--glass-shadow); }
+.diary-prose a { color: var(--brand-deep); text-decoration: underline; text-underline-offset: 3px; }
+.diary-prose strong { color: var(--ink); font-weight: 700; }
+.diary-prose code {
+  font-family: var(--font-geist-mono), monospace;
+  background: var(--blush);
+  padding: 0.1em 0.4em;
+  border-radius: 0.4rem;
+  font-size: 0.9em;
+}
+
+/* ---------- Dreamy page background (theme aware) ---------- */
 .dreamy-bg {
   background:
-    radial-gradient(ellipse 60% 40% at 15% 20%, rgba(243, 191, 210, 0.45), transparent),
-    radial-gradient(ellipse 50% 45% at 85% 15%, rgba(231, 221, 248, 0.5), transparent),
-    radial-gradient(ellipse 55% 40% at 70% 85%, rgba(248, 220, 232, 0.55), transparent),
-    linear-gradient(160deg, #fff8f0 0%, #fdf0f5 45%, #f5effa 100%);
+    radial-gradient(ellipse 60% 40% at 15% 20%, var(--dreamy-a), transparent),
+    radial-gradient(ellipse 50% 45% at 85% 15%, var(--dreamy-b), transparent),
+    radial-gradient(ellipse 55% 40% at 70% 85%, var(--dreamy-c), transparent),
+    linear-gradient(160deg, var(--dreamy-1) 0%, var(--dreamy-2) 45%, var(--dreamy-3) 100%);
 }
 
-/* Paper texture for diary pages */
+/* ---------- Parchment paper texture (soft grain, no harsh rules) ---------- */
 .paper-texture {
-  background-color: #fffdf8;
-  background-image:
-    repeating-linear-gradient(0deg, transparent, transparent 27px, rgba(200, 154, 154, 0.14) 27px, rgba(200, 154, 154, 0.14) 28px),
-    radial-gradient(ellipse at 20% 10%, rgba(248, 220, 232, 0.35), transparent 50%),
-    radial-gradient(ellipse at 90% 90%, rgba(231, 221, 248, 0.3), transparent 45%);
+  background-color: var(--paper);
+  position: relative;
 }
+.paper-texture::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: var(--grain-opacity, 0.35);
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='linear' slope='0.12'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+    radial-gradient(ellipse at 18% 8%, var(--grain-tint), transparent 52%),
+    radial-gradient(ellipse at 92% 94%, color-mix(in srgb, var(--lav) 45%, transparent), transparent 48%);
+  mix-blend-mode: multiply;
+}
+.paper-texture > * { position: relative; }
 
-/* Soft glass card */
+/* ---------- Soft glass card ---------- */
 .glass-card {
-  background: rgba(255, 255, 255, 0.55);
+  background: var(--glass);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
-  border: 1px solid rgba(255, 255, 255, 0.65);
-  box-shadow: 0 8px 32px rgba(200, 154, 154, 0.18);
+  border: 1px solid var(--glass-border);
+  box-shadow: 0 8px 32px var(--glass-shadow);
 }
 
-/* Polaroid */
+/* ---------- Card tilt: disabled below 640px to prevent overflow ---------- */
+.tilt-card {
+  transform: rotate(var(--tilt, 0deg));
+}
+@media (max-width: 639.98px) {
+  .tilt-card { transform: rotate(0deg); }
+}
+
+/* ---------- Mobile nav edge fade (hints horizontal scroll) ---------- */
+.nav-fade-mask {
+  -webkit-mask-image: linear-gradient(to right, black 85%, transparent 100%);
+  mask-image: linear-gradient(to right, black 85%, transparent 100%);
+}
+
+/* ---------- Polaroid ---------- */
 .polaroid {
-  background: #fff;
+  background: var(--sheet);
   padding: 12px 12px 48px 12px;
   box-shadow: 0 6px 20px rgba(73, 51, 68, 0.18), 0 1px 3px rgba(73, 51, 68, 0.1);
   border-radius: 4px;
@@ -214,8 +450,11 @@ body {
   box-shadow: 0 16px 40px rgba(73, 51, 68, 0.25);
   z-index: 5;
 }
+@media (max-width: 639.98px) {
+  .polaroid:hover { transform: none; }
+}
 
-/* Diary page turn */
+/* ---------- Diary page turn ---------- */
 .page-turn-enter {
   animation: pageTurnIn 0.7s cubic-bezier(0.22, 1, 0.36, 1);
   transform-origin: left center;
@@ -225,20 +464,20 @@ body {
   100% { transform: perspective(1600px) rotateY(0deg); opacity: 1; }
 }
 
-/* Floating animation */
+/* ---------- Floating animation ---------- */
 @keyframes floatSoft {
   0%, 100% { transform: translateY(0px); }
   50% { transform: translateY(-14px); }
 }
 .float-soft { animation: floatSoft 6s ease-in-out infinite; }
 
-/* Twinkle particles */
+/* ---------- Twinkle particles ---------- */
 @keyframes twinkle {
   0%, 100% { opacity: 0.15; transform: scale(1); }
   50% { opacity: 0.9; transform: scale(1.5); }
 }
 
-/* Handwritten reveal */
+/* ---------- Handwritten reveal ---------- */
 .hand-reveal {
   animation: handReveal 1.4s ease-out both;
 }
@@ -247,23 +486,24 @@ body {
   to { opacity: 1; transform: translateY(0); }
 }
 
-/* Gentle sway for decorative items */
+/* ---------- Gentle sway for decorative items ---------- */
 @keyframes swaySofy {
   0%, 100% { transform: rotate(-3deg); }
   50% { transform: rotate(3deg); }
 }
 
-/* Custom scrollbar */
+/* ---------- Custom scrollbar ---------- */
 .pastel-scroll::-webkit-scrollbar { width: 8px; }
-.pastel-scroll::-webkit-scrollbar-track { background: #fdf2f6; border-radius: 8px; }
+.pastel-scroll::-webkit-scrollbar-track { background: transparent; border-radius: 8px; }
 .pastel-scroll::-webkit-scrollbar-thumb {
-  background: #e9b9cd;
+  background: color-mix(in srgb, var(--brand) 55%, transparent);
   border-radius: 8px;
-  border: 2px solid #fdf2f6;
+  border: 2px solid transparent;
+  background-clip: padding-box;
 }
-.pastel-scroll::-webkit-scrollbar-thumb:hover { background: #d98ca6; }
+.pastel-scroll::-webkit-scrollbar-thumb:hover { background: var(--brand); background-clip: padding-box; }
 
-/* Reduced motion */
+/* ---------- Reduced motion ---------- */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
@@ -276,7 +516,7 @@ body {
   transition: none !important;
 }
 
-/* Butterfly CSS (2D fallback) */
+/* ---------- Butterfly CSS (2D fallback) ---------- */
 .css-butterfly {
   position: absolute;
   pointer-events: none;
@@ -286,7 +526,7 @@ body {
   position: absolute;
   width: 12px;
   height: 16px;
-  background: radial-gradient(circle at 30% 30%, #f9d8e5, #ec9dbf);
+  background: radial-gradient(circle at 30% 30%, var(--blush), var(--brand-deep));
   border-radius: 60% 60% 40% 60%;
   animation: flap 0.6s ease-in-out infinite alternate;
   transform-origin: right center;
@@ -311,3 +551,44 @@ body {
   75% { transform: translate(36vw, -5vh) rotate(-3deg); }
   100% { transform: translate(48vw, 0) rotate(3deg); }
 }
+
+/* ---------- Golden wax seal for time-capsule letters ---------- */
+.wax-gold {
+  background: radial-gradient(circle at 35% 30%, #f3dfae, #d9a94e 55%, #b3833a);
+  box-shadow: 0 3px 10px rgba(179, 131, 58, 0.45), inset 0 -2px 4px rgba(120, 80, 20, 0.35);
+}
+.wax-gold::after {
+  content: "🌿";
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.7em;
+  opacity: 0.85;
+}
+
+/* ---------- react-day-picker theming (diary calendar) ---------- */
+.diary-calendar {
+  --rdp-accent-color: var(--brand);
+  --rdp-accent-background-color: var(--blush);
+  --rdp-day-height: 2.1rem;
+  --rdp-day-width: 2.1rem;
+  --rdp-day_button-border-radius: 9999px;
+  --rdp-outside-opacity: 0.4;
+  font-size: 0.875rem;
+  color: var(--ink);
+}
+.diary-calendar .rdp-month_caption {
+  color: var(--ink);
+  font-weight: 600;
+  font-family: var(--font-playfair), serif;
+}
+.diary-calendar .rdp-weekday { color: var(--rosegold); font-size: 11px; }
+.diary-calendar .rdp-day_button:hover { background: var(--blush); }
+.diary-calendar .rdp-selected .rdp-day_button {
+  background: var(--brand);
+  color: var(--on-brand);
+}
+.diary-calendar .rdp-nav_button { color: var(--rosegold); }
+.diary-calendar .rdp-nav_button:hover { background: var(--blush); }

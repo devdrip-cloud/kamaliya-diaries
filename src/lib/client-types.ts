@@ -48,6 +48,16 @@ export interface Letter {
   body: string;
   kind: string;
   isPrivate: boolean;
+  unlockAt: string | null;
+}
+
+export interface GuestbookMessage {
+  id: string;
+  name: string;
+  flower: string;
+  message: string;
+  approved: boolean;
+  createdAt: string;
 }
 
 export interface Song {
@@ -104,3 +114,16 @@ export const MOODS: { name: string; emoji: string }[] = [
 ];
 
 export const LETTER_KINDS = ["Future", "Younger", "Reflection", "Unsent", "Dreams", "Lessons"];
+
+export const GUESTBOOK_FLOWERS = ["🌸", "🌷", "🌻", "🌼"] as const;
+
+export type SectionTabId =
+  | "overview"
+  | "diary"
+  | "memories"
+  | "moments"
+  | "gallery"
+  | "letters"
+  | "playlist"
+  | "guestbook"
+  | "appearance";

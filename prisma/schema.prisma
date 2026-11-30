@@ -3,6 +3,9 @@ generator client {
 }
 
 datasource db {
+  // Local dev / sandbox: SQLite (default, DATABASE_URL="file:./db/custom.db").
+  // Cloud deploy: change provider to "postgresql" and point DATABASE_URL at
+  // your Postgres instance — the schema is fully portable between the two.
   provider = "sqlite"
   url      = env("DATABASE_URL")
 }
@@ -62,11 +65,21 @@ model GalleryImage {
 }
 
 model Letter {
-  id        String   @id @default(cuid())
+  id        String    @id @default(cuid())
   title     String
   body      String
-  kind      String   @default("Future")
-  isPrivate Boolean  @default(false)
+  kind      String    @default("Future")
+  isPrivate Boolean   @default(false)
+  unlockAt  DateTime?
+  createdAt DateTime  @default(now())
+}
+
+model GuestbookMessage {
+  id        String   @id @default(cuid())
+  name      String
+  flower    String   @default("🌸")
+  message   String
+  approved  Boolean  @default(true)
   createdAt DateTime @default(now())
 }
 

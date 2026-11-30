@@ -11,6 +11,7 @@ import type {
   Song,
   SiteSettings,
   Stats,
+  GuestbookMessage,
 } from "./client-types";
 
 async function fetchJson<T>(url: string): Promise<T> {
@@ -78,11 +79,29 @@ export function useStats(enabled: boolean) {
   });
 }
 
+/** Public guestbook — approved messages only (server-side filtered). */
+export function useGuestbook(enabled = true) {
+  return useQuery({
+    queryKey: ["guestbook"],
+    queryFn: () => fetchJson<GuestbookMessage[]>("/api/guestbook"),
+    enabled,
+  });
+}
+
+/** All guestbook messages incl. pending/unapproved — admin only. */
+export function useGuestbookAdmin(enabled: boolean) {
+  return useQuery({
+    queryKey: ["guestbook", "admin"],
+    queryFn: () => fetchJson<GuestbookMessage[]>("/api/guestbook?all=1"),
+    enabled,
+  });
+}
+
 /** Invalidate all content queries (used after admin edits). */
 export function useRefreshAll() {
   const qc = useQueryClient();
   return () => {
-    ["entries", "memories", "moments", "gallery", "letters", "songs", "settings", "stats"].forEach(
+    ["entries", "memories", "moments", "gallery", "letters", "songs", "settings", "stats", "guestbook"].forEach(
       (k) => qc.invalidateQueries({ queryKey: [k] })
     );
   };

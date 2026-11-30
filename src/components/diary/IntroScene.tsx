@@ -13,12 +13,22 @@ const DiaryScene3D = dynamic(() => import("./DiaryScene3D"), {
   loading: () => null,
 });
 
+export const INTRO_SEEN_KEY = "kd_intro_seen";
+
 function hasWebGL(): boolean {
   try {
     const canvas = document.createElement("canvas");
     return !!(canvas.getContext("webgl") || canvas.getContext("experimental-webgl"));
   } catch {
     return false;
+  }
+}
+
+function markIntroSeen() {
+  try {
+    localStorage.setItem(INTRO_SEEN_KEY, "1");
+  } catch {
+    /* ignore */
   }
 }
 
@@ -44,6 +54,11 @@ export default function IntroScene({
     return () => clearTimeout(t);
   }, []);
 
+  const finish = () => {
+    markIntroSeen();
+    onOpened();
+  };
+
   const handleOpen = () => {
     if (phase === "opening") return;
     setPhase("opening");
@@ -51,7 +66,7 @@ export default function IntroScene({
     sound.pageTurn();
     // second page-turn as the loose pages flip mid-animation
     window.setTimeout(() => sound.pageTurn(), 950);
-    window.setTimeout(() => onOpened(), 2600);
+    window.setTimeout(finish, 2600);
   };
 
   const butterflyCount = useMemo(() => (mounted && window.innerWidth < 768 ? 3 : 6), [mounted]);
@@ -60,6 +75,17 @@ export default function IntroScene({
 
   return (
     <div className="dreamy-bg relative flex min-h-screen flex-col items-center justify-center overflow-hidden">
+      {/* Prominent skip control — top right corner */}
+      <div className="absolute right-4 top-4 z-20 sm:right-6 sm:top-6">
+        <Button
+          onClick={finish}
+          variant="outline"
+          className="pointer-events-auto h-10 rounded-full border-brand/50 bg-sheet/70 px-5 text-sm font-medium text-ink shadow-sm backdrop-blur transition hover:bg-brand hover:text-on-brand focus-visible:ring-brand"
+        >
+          Skip to Diary <span aria-hidden>➔</span>
+        </Button>
+      </div>
+
       {mounted && webgl && (
         <div className="absolute inset-0">
           <DiaryScene3D
@@ -91,10 +117,10 @@ export default function IntroScene({
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 1.1, ease: "easeOut" }}
             >
-              <h1 className="font-serif-display text-3xl font-semibold text-[#493344] sm:text-4xl md:text-5xl">
+              <h1 className="font-serif-display text-3xl font-semibold text-ink sm:text-4xl md:text-5xl">
                 {welcome}
               </h1>
-              <p className="mt-3 font-handwriting text-xl text-[#c89a9a] sm:text-2xl">{phrase}</p>
+              <p className="mt-3 font-handwriting text-xl text-rosegold sm:text-2xl">{phrase}</p>
             </motion.div>
           )}
         </AnimatePresence>
@@ -113,7 +139,7 @@ export default function IntroScene({
               <Button
                 onClick={handleOpen}
                 size="lg"
-                className="pointer-events-auto h-12 rounded-full bg-[#d98ca6] px-8 text-base font-medium text-white shadow-[0_10px_30px_rgba(217,140,166,0.5)] transition-transform hover:scale-105 hover:bg-[#c97a94] focus-visible:ring-[#d98ca6]"
+                className="pointer-events-auto h-12 rounded-full bg-brand px-8 text-base font-medium text-on-brand shadow-[0_10px_30px_rgba(217,140,166,0.5)] transition-transform hover:scale-105 hover:bg-brand-deep focus-visible:ring-brand"
               >
                 Open My Diary 🦋
               </Button>
@@ -121,15 +147,15 @@ export default function IntroScene({
           )}
         </AnimatePresence>
         <button
-          onClick={onOpened}
-          className="pointer-events-auto text-xs font-medium uppercase tracking-widest text-[#8a6f7d]/70 underline-offset-4 transition hover:text-[#c89a9a] hover:underline"
+          onClick={finish}
+          className="pointer-events-auto text-xs font-medium uppercase tracking-widest text-mut/70 underline-offset-4 transition hover:text-rosegold hover:underline"
         >
           Skip intro
         </button>
       </div>
 
       {/* soft vignette */}
-      <div className="pointer-events-none absolute inset-0 z-[5] bg-[radial-gradient(ellipse_at_center,transparent_55%,rgba(248,220,232,0.35)_100%)]" />
+      <div className="pointer-events-none absolute inset-0 z-[5] bg-[radial-gradient(ellipse_at_center,transparent_55%,var(--vignette)_100%)]" />
     </div>
   );
 }
@@ -139,7 +165,7 @@ function toastMessage(msg: string) {
   const el = document.createElement("div");
   el.textContent = msg;
   el.className =
-    "fixed left-1/2 top-16 z-[999] -translate-x-1/2 rounded-full bg-white/90 px-5 py-2.5 text-sm text-[#493344] shadow-lg backdrop-blur";
+    "fixed left-1/2 top-16 z-[999] -translate-x-1/2 rounded-full bg-sheet/90 px-5 py-2.5 text-sm text-ink shadow-lg backdrop-blur";
   document.body.appendChild(el);
   setTimeout(() => {
     el.style.transition = "opacity 0.6s";

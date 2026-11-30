@@ -1,4 +1,5 @@
 "use client";
+import type { CSSProperties } from "react";
 
 import { useMemo, useState } from "react";
 import Image from "next/image";
@@ -22,15 +23,15 @@ export default function GallerySection() {
   return (
     <div>
       <header className="mb-8 text-center">
-        <p className="font-handwriting text-2xl text-[#c89a9a]">through my lens</p>
-        <h2 className="font-serif-display text-3xl font-semibold text-[#493344] sm:text-4xl">My Gallery</h2>
+        <p className="font-handwriting text-2xl text-rosegold">through my lens</p>
+        <h2 className="font-serif-display text-3xl font-semibold text-ink sm:text-4xl">My Gallery</h2>
       </header>
 
       <div className="mb-8 flex flex-wrap justify-center gap-2">
         <button
           onClick={() => setCategory("")}
           className={`rounded-full border px-4 py-1.5 text-sm transition ${
-            category === "" ? "border-[#d98ca6] bg-[#d98ca6] text-white" : "border-[#f0d9e3] bg-white/70 text-[#493344] hover:bg-[#f8dce8]"
+            category === "" ? "border-brand bg-brand text-on-brand" : "border-line bg-sheet/70 text-ink hover:bg-blush"
           }`}
         >
           All
@@ -40,7 +41,7 @@ export default function GallerySection() {
             key={c}
             onClick={() => setCategory(category === c ? "" : c)}
             className={`rounded-full border px-4 py-1.5 text-sm transition ${
-              category === c ? "border-[#d98ca6] bg-[#d98ca6] text-white" : "border-[#f0d9e3] bg-white/70 text-[#493344] hover:bg-[#f8dce8]"
+              category === c ? "border-brand bg-brand text-on-brand" : "border-line bg-sheet/70 text-ink hover:bg-blush"
             }`}
           >
             {c}
@@ -51,13 +52,13 @@ export default function GallerySection() {
       {isLoading ? (
         <div className="columns-2 gap-4 md:columns-3">
           {[1, 2, 3, 4, 5].map((i) => (
-            <div key={i} className="mb-4 h-52 animate-pulse rounded-xl bg-white/60" />
+            <div key={i} className="mb-4 h-52 animate-pulse rounded-xl bg-sheet/60" />
           ))}
         </div>
       ) : filtered.length === 0 ? (
         <div className="py-16 text-center">
           <p className="text-5xl">🖼️</p>
-          <p className="mt-4 font-handwriting text-2xl text-[#8a6f7d]">The gallery is waiting for its first photograph.</p>
+          <p className="mt-4 font-handwriting text-2xl text-mut">The gallery is waiting for its first photograph.</p>
         </div>
       ) : (
         <div className="columns-2 gap-4 md:columns-3 [column-fill:_balance]">
@@ -68,8 +69,8 @@ export default function GallerySection() {
                 setOpen(i);
                 sound.chime();
               }}
-              className="polaroid mb-4 block w-full break-inside-avoid"
-              style={{ transform: `rotate(${(((i * 7) % 5) - 2)}deg)` }}
+              className="polaroid tilt-card mb-4 block w-full break-inside-avoid"
+              style={{ "--tilt": `${(((i * 7) % 5) - 2)}deg` } as CSSProperties}
               aria-label={`View photo: ${img.caption || "untitled"}`}
             >
               <div className="relative overflow-hidden rounded-sm">
@@ -84,8 +85,8 @@ export default function GallerySection() {
                 />
               </div>
               <div className="pt-2">
-                {img.caption && <p className="font-handwriting text-lg leading-tight text-[#493344]">{img.caption}</p>}
-                <p className="text-[10px] uppercase tracking-widest text-[#c89a9a]">{formatDate(img.imageDate)} · {img.category}</p>
+                {img.caption && <p className="font-handwriting text-lg leading-tight text-ink">{img.caption}</p>}
+                <p className="text-[10px] uppercase tracking-widest text-rosegold">{formatDate(img.imageDate)} · {img.category}</p>
               </div>
             </button>
           ))}
